@@ -37,6 +37,8 @@ classifiers = [
      "Operating System :: POSIX :: Linux",
 "Operating System :: Microsoft :: Windows",
 "Operating System :: MacOS",
+"Topic :: Desktop Environment",
+"Topic :: Software Development :: Testing",
 ]
 
 dependencies = [
