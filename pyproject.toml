@@ -20,8 +20,6 @@ keywords = [
     "at-spi",
     "wayland",
     "x11",
-]
-
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
@@ -34,12 +32,11 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Operating System :: POSIX :: Linux",
     "Operating System :: Microsoft :: Windows",
-     "Operating System :: POSIX :: Linux",
-"Operating System :: Microsoft :: Windows",
-"Operating System :: MacOS",
-"Topic :: Desktop Environment",
-"Topic :: Software Development :: Testing",
+    "Operating System :: MacOS",
+    "Topic :: Desktop Environment",
+    "Topic :: Software Development :: Testing",
 ]
+
 
 dependencies = [
     "python-xlib>=0.33; sys_platform == 'linux'",
