@@ -1,3 +1,4 @@
+
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
@@ -9,23 +10,42 @@ description = "Desktop vision and control for AI agents: windows, real mouse/key
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.9"
+
+keywords = [
+    "mcp",
+    "computer-use",
+    "ai-agent",
+    "desktop-automation",
+    "accessibility",
+    "at-spi",
+    "wayland",
+    "x11",
+]
+
 classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Operating System :: POSIX :: Linux",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: MacOS",
-    "Programming Language :: Python :: 3",
+    "Topic :: Desktop Environment",
+    "Topic :: Software Development :: Testing",
 ]
+
 dependencies = [
-    # Linux X11: XTEST giriş, EWMH pencereler, ajan imleci
     "python-xlib>=0.33; sys_platform == 'linux'",
-    # Windows: UI Automation öğe ağacı
     "comtypes>=1.4; sys_platform == 'win32'",
 ]
 
 [project.optional-dependencies]
-# ekran görüntüsünü pencereye kırpma / küçültme
 image = ["pillow>=9"]
-# MCP sunucusu (computer-use-linux-mcp)
 mcp = ["mcp>=2"]
 all = ["pillow>=9", "mcp>=2"]
 
@@ -35,6 +55,12 @@ cul = "computer_use_linux_adapters.cli.computer_use_linux_cli:main"
 computer-use-linux-agent = "computer_use_linux_adapters.cli.agent_loop:main"
 computer-use-linux-http = "computer_use_linux_adapters.http.server:main"
 computer-use-linux-mcp = "computer_use_linux_adapters.mcp.server:main"
+
+[project.urls]
+Homepage = "https://computeruselinux.vercel.app"
+Repository = "https://github.com/m3lonxd/computer-use-linux"
+Issues = "https://github.com/m3lonxd/computer-use-linux/issues"
+Changelog = "https://github.com/m3lonxd/computer-use-linux/releases"
 
 [tool.setuptools]
 package-dir = { "computer_use_linux" = "core/computer_use_linux", "computer_use_linux_adapters" = "adapters" }
