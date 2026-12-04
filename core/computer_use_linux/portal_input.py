@@ -25,6 +25,10 @@ Soket protokolü (satır başına bir komut, yanıt tek satır "OK ..."/"ERR ...
                              "OK w h satır_adımı pil_ham_modu ekran_x ekran_y ekran_w ekran_h
                              [kırpma_x kırpma_y tam_w tam_h]". x y w h (mantıksal piksel)
                              verilirse yalnızca o dikdörtgen yazılır (pencere görüntüsü).
+    RECORD "<json-yol>" [fps]
+                             ilk ekranı sabit fps (varsayılan 30) H.264 olarak .mkv
+                             dosyasına kaydetmeye başla (yüksek kalite, 4:4:4)
+    RECORD_STOP              kaydı bitir, dosyayı kapat; yanıt "OK <yol> <sn>"
     QUIT
 """
 from __future__ import annotations
@@ -460,10 +464,13 @@ class Grabber:
     IDLE = 30.0
     FIRST_FRAME = 2.0
 
+    REC_QUANT = 14          # x264 kalite (düşük = daha iyi); ekran metni için yüksek kalite
+
     def __init__(self, portal: PortalSession) -> None:
         self.p = portal
         self.pipes: dict[int, tuple] = {}   # PipeWire düğümü → (boru hattı, appsink)
         self.last_use = 0.0
+        self.rec: Optional[tuple] = None     # (boru hattı, yol, başlangıç)
 
     @staticmethod
     def available() -> bool:
@@ -506,6 +513,51 @@ class Grabber:
             self.stop()
             return False
         return bool(self.pipes)
+
+    def record_start(self, path: str, fps: int = 30) -> None:
+        """İlk ekranı .mkv (H.264, 4:4:4) olarak kaydet. Ayrı PipeWire bağlantısı
+        açılır; ekran görüntüsü yolu (FRAME) etkilenmez. KWin kareyi yalnızca
+        ekran değişince yollar: keepalive son kareyi yineler, videorate sabit
+        fps'e oturtur. Matroska yarıda kesilse de oynatılabilir kalır."""
+        if self.rec is not None:
+            raise RuntimeError("kayıt zaten sürüyor")
+        if not self.p.streams:
+            raise RuntimeError("ekran yayını yok")
+        if not 1 <= int(fps) <= 60:
+            raise ValueError("fps 1..60 olmalı")
+        import gi
+        gi.require_version("Gst", "1.0")
+        from gi.repository import Gst
+        Gst.init(None)
+        node = self.p.streams[0]["node"]
+        fd = self.p.sc.OpenPipeWireRemote(self.p.dbus.ObjectPath(self.p.session), {}).take()
+        pipe = Gst.parse_launch(
+            f"pipewiresrc fd={fd} path={node} do-timestamp=true keepalive-time={1000 // int(fps)} ! "
+            "video/x-raw,format={BGRx,BGRA,RGBx,RGBA,xRGB,ARGB} ! "   # DMA-BUF değil, düz bellek
+            "queue max-size-buffers=8 leaky=downstream ! videoconvert ! videorate ! "
+            f"video/x-raw,format=Y444,framerate={int(fps)}/1 ! "
+            f"x264enc speed-preset=superfast pass=qual quantizer={self.REC_QUANT} "
+            f"key-int-max={int(fps) * 2} ! h264parse ! matroskamux ! filesink name=out")
+        pipe.get_by_name("out").set_property("location", path)   # yol metne gömülmez
+        if pipe.set_state(Gst.State.PLAYING) == Gst.StateChangeReturn.FAILURE:
+            pipe.set_state(Gst.State.NULL)
+            raise RuntimeError("kayıt boru hattı başlatılamadı")
+        self.rec = (pipe, path, time.monotonic())
+
+    def record_stop(self, timeout: float = 10.0) -> tuple[str, float]:
+        """Kaydı bitir: EOS gönder, kodlayıcı ve muxer dosyayı kapatsın."""
+        if self.rec is None:
+            raise RuntimeError("süren kayıt yok")
+        from gi.repository import Gst
+        pipe, path, t0 = self.rec
+        self.rec = None
+        pipe.send_event(Gst.Event.new_eos())
+        msg = pipe.get_bus().timed_pop_filtered(
+            int(timeout * Gst.SECOND), Gst.MessageType.EOS | Gst.MessageType.ERROR)
+        pipe.set_state(Gst.State.NULL)
+        if msg is not None and msg.type == Gst.MessageType.ERROR:
+            raise RuntimeError(f"kayıt hatası: {msg.parse_error()[0].message}")
+        return path, time.monotonic() - t0
 
     def stop(self, node: Optional[int] = None) -> None:
         """Yayın(lar)ı kapat: node verilirse yalnızca o ekranınkini."""
@@ -741,7 +793,24 @@ class Daemon:
             w, h, stride, raw, cx, cy, fw, fh = self.grab.frame(path, crop=crop, stream=s)
             return (f"OK {w} {h} {stride} {raw} {s['x']} {s['y']} {s['w']} {s['h']} "
                     f"{cx} {cy} {fw} {fh}")
+        if cmd == "RECORD":
+            path, end = json.JSONDecoder().raw_decode(rest.strip())
+            tail = rest.strip()[end:].strip()
+            if not isinstance(path, str) or not os.path.isabs(path):
+                raise ValueError("RECORD mutlak yol (JSON dizesi) bekler")
+            if isinstance(p, MutterSession):
+                return "ERR RECORD yalnız portal oturumunda"
+            self.grab.record_start(path, int(tail) if tail else 30)
+            return "OK"
+        if cmd == "RECORD_STOP":
+            path, secs = self.grab.record_stop()
+            return f"OK {json.dumps(path)} {secs:.1f}"
         if cmd == "QUIT":
+            if self.grab.rec is not None:
+                try:
+                    self.grab.record_stop()
+                except Exception:
+                    pass
             self.grab.stop()
             return "OK bye"
         return f"ERR bilinmeyen komut: {cmd}"

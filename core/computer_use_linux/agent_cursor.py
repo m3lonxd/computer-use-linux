@@ -489,9 +489,25 @@ def _readline(s: socket.socket) -> str:
 
 
 # ------------------------------------------------------------------ daemon
+def _log_move(x: float, y: float) -> None:
+    """CUL_CURSOR_LOG=dosya ise her hedefi "unix_zamanı ajan x y" satırı olarak
+    ekle (ör. ekran kaydını kurgularken kameranın imleci takip etmesi için).
+    Daemon başlarken ortamdan okunur; yazılamazsa sessizce atlanır."""
+    path = os.environ.get("CUL_CURSOR_LOG")
+    if not path:
+        return
+    try:
+        with open(path, "a", encoding="utf-8") as f:
+            agent = os.environ.get("CUL_AGENT", "").strip() or "-"
+            f.write(f"{time.time():.3f} {agent} {int(round(x))} {int(round(y))}\n")
+    except OSError:
+        pass
+
+
 def _execute(cursor, cmd: list[str], state: Optional[dict] = None) -> str:
     c = cmd[0].upper()
     if c == "MOVE":
+        _log_move(float(cmd[1]), float(cmd[2]))
         cursor.move_to(float(cmd[1]), float(cmd[2]), float(cmd[3]) if len(cmd) > 3 else None)
     elif c == "CLICK":
         pass            # eski istemcilerle uyum: tık halkası yok, hiçbir şey çizilmez
