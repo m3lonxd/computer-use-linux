@@ -44,6 +44,9 @@ import time
 from typing import Optional
 
 BOX = 56                       # pencere kenarı (px) — ok sığsın
+DART_BOX = 64                  # dönen dart + tıklama halkası için pencere kenarı (px)
+DART_HOT = 28                  # dart ucu ve halka merkezi (x = y)
+DART_REST_DEG = -125.0         # duruş açısı (sol-yukarıyı gösterir)
 IDLE_SEC = 6.0                 # son komuttan bu kadar sonra imleç gizlenir
 LINGER_SEC = 900.0             # gizli daemon bu kadar boşta kalırsa kapanır (yeniden başlatma maliyeti yok)
 HOT = 16                       # okun ucunun pencere içindeki yeri (x = y); hedef nokta
@@ -95,6 +98,25 @@ def bezier(sx, sy, cx, cy, x, y, s: float) -> tuple[float, float]:
     u = 1 - s
     return (u * u * sx + 2 * u * s * cx + s * s * x,
             u * u * sy + 2 * u * s * cy + s * s * y)
+
+
+def bezier_tangent(sx, sy, cx, cy, x, y, s: float) -> tuple[float, float]:
+    """İkinci derece Bezier eğrisinin s noktasındaki teğet vektörü (dx/ds, dy/ds)."""
+    u = 1 - s
+    return (2 * u * (cx - sx) + 2 * s * (x - cx),
+            2 * u * (cy - sy) + 2 * s * (y - cy))
+
+
+def bank_angle(vx: float, vy: float, speed_norm: float,
+               rest_deg: float = DART_REST_DEG, max_bank: float = 52.0) -> float:
+    """Hareket yönüne doğru yumuşak yatış açısı (durunca rest_deg'e döner)."""
+    if speed_norm <= 1e-4 or (vx == 0.0 and vy == 0.0):
+        return rest_deg
+    heading = math.degrees(math.atan2(vy, vx))
+    delta = ((heading - rest_deg + 180.0) % 360.0) - 180.0
+    delta = max(-max_bank, min(max_bank, delta))
+    blend = min(1.0, max(0.0, speed_norm)) * 0.85
+    return rest_deg + delta * blend
 
 
 # ------------------------------------------------------------------- çizim
@@ -190,14 +212,95 @@ def tint_cursor(img, rgb=None):
 
 def cursor_theme_mode() -> str:
     """İmleç görünümü (CUL_CURSOR_THEME):
-    "auto" (varsayılan): renkli Material Bibata teması kuruluysa o (kimliksiz
-        imleç yeşil tonda, her ajan ayrı renkte), değilse Computer Use Linux'un
-        kendi yumuşak klasik oku, ajan renginde;
-    "arrow": her zaman kendi klasik okumuz;
+    "auto" (varsayılan): parlak yuvarlatılmış ajan dart'ı (ajan renginde,
+        hareket yönüne eğilir ve varışta yumuşak tıklama halkası bırakır);
+    "dart": her zaman parlak ajan dart'ı;
+    "bibata": kuruluysa Material Bibata renkli temaları;
+    "arrow": klasik yumuşak okumuz;
     "tint": kullanıcının temasının oku, ajan rengine boyalı;
     "1": kullanıcının teması olduğu gibi (gerçek fareyle aynı görünür)."""
     v = os.environ.get("CUL_CURSOR_THEME", "").strip().lower()
-    return v if v in ("arrow", "tint", "1") else "auto"
+    return v if v in ("dart", "bibata", "arrow", "tint", "1") else "auto"
+
+
+def smooth_dart(rgb=None, scale: float = 1.0, angle_deg: float = DART_REST_DEG,
+                orb: float = 0.0, box: int = DART_BOX, hot: int = DART_HOT):
+    """Parlak kenarlı, yuvarlatılmış simetrik ajan dart'ı (+ isteğe bağlı tıklama halkası).
+
+    Ucu (hot, hot) noktasında ve angle_deg yönüne bakar; 4× aşırı örneklemeyle
+    pürüzsüz BGRA CursorImage üretir. Pillow yoksa None döner."""
+    try:
+        from PIL import Image, ImageDraw, ImageFilter
+    except ImportError:
+        return None
+    from .cursor_theme import CursorImage
+    r, g, b = rgb or COLOR
+    ss = 4
+    w_ss, h_ss = box * ss, box * ss
+    hx, hy = hot * ss, hot * ss
+    rad = math.radians(angle_deg)
+    ca, sa = math.cos(rad), math.sin(rad)
+
+    # Uç (0, 0) merkezinde; yerel -x kuyruk yönü (-0.9 px içeri çekilerek beyaz uç tam hot'ta kalır)
+    shift = -0.9 * scale
+    local = [
+        (shift, 0.0),
+        (shift - 19.4 * scale, -8.6 * scale),
+        (shift - 13.8 * scale, 0.0),
+        (shift - 19.4 * scale, 8.6 * scale),
+    ]
+    pts = [((lx * ca - ly * sa) * ss + hx, (lx * sa + ly * ca) * ss + hy) for lx, ly in local]
+
+    canvas = Image.new("RGBA", (w_ss, h_ss), (0, 0, 0, 0))
+
+    # 1. İsteğe bağlı varış halkası (tık hedefini yumuşakça işaretler)
+    if orb > 0.0:
+        t_orb = max(0.0, min(1.0, float(orb)))
+        ease = 1.0 - (1.0 - t_orb) ** 3
+        fade = math.sin(math.pi * t_orb)
+        if fade > 0.01:
+            orb_glow = Image.new("RGBA", (w_ss, h_ss), (0, 0, 0, 0))
+            og = ImageDraw.Draw(orb_glow)
+            gr = (4.2 + 10.2 * ease) * ss
+            og.ellipse([hx - gr, hy - gr, hx + gr, hy + gr],
+                       fill=(r, g, b, int(155 * fade)))
+            orb_glow = orb_glow.filter(ImageFilter.GaussianBlur(radius=2.0 * ss))
+            canvas = Image.alpha_composite(canvas, orb_glow)
+
+            ring_layer = Image.new("RGBA", (w_ss, h_ss), (0, 0, 0, 0))
+            rl = ImageDraw.Draw(ring_layer)
+            rr = (3.4 + 14.2 * ease) * ss
+            rl.ellipse([hx - rr, hy - rr, hx + rr, hy + rr],
+                       outline=(r, g, b, int(225 * fade)),
+                       width=max(1, round(1.4 * ss)))
+            canvas = Image.alpha_composite(canvas, ring_layer)
+
+    # 2. Yumuşak dış hale (glow)
+    halo = Image.new("RGBA", (w_ss, h_ss), (0, 0, 0, 0))
+    hd = ImageDraw.Draw(halo)
+    hd.polygon(pts, fill=(r, g, b, 255))
+    hd.line(pts + [pts[0]], fill=(r, g, b, 255), width=max(1, round(4.6 * ss)), joint="curve")
+    halo = halo.filter(ImageFilter.GaussianBlur(radius=2.0 * ss))
+    ha = halo.getchannel("A").point(lambda v: (v * 112) // 255)
+    halo.putalpha(ha)
+    canvas = Image.alpha_composite(canvas, halo)
+
+    # 3. Yuvarlatılmış parlak beyaz çerçeveli gövde (dışa taşan beyaz siluet üstüne canlı dolgu)
+    dart = Image.new("RGBA", (w_ss, h_ss), (0, 0, 0, 0))
+    dd = ImageDraw.Draw(dart)
+    bw = max(1, round(3.6 * ss))
+    cap_r = bw * 0.50
+    dd.polygon(pts, fill=(255, 255, 255, 255))
+    dd.line(pts + [pts[0]], fill=(255, 255, 255, 255), width=bw, joint="curve")
+    for px, py in pts:
+        dd.ellipse([px - cap_r, py - cap_r, px + cap_r, py + cap_r], fill=(255, 255, 255, 255))
+    dd.polygon(pts, fill=(r, g, b, 255))
+    canvas = Image.alpha_composite(canvas, dart)
+
+    img = canvas.resize((box, box), Image.LANCZOS)
+    raw = bytearray(img.convert("RGBa").tobytes())
+    raw[0::4], raw[2::4] = raw[2::4], raw[0::4]     # RGBa → BGRa (ön-çarpılmış)
+    return CursorImage(box, box, hot, hot, bytes(raw), "yerleşik dart (yumuşak)")
 
 
 def smooth_arrow(rgb=None, scale: float = 1.0):
@@ -321,6 +424,18 @@ class AgentCursorBase:
     def _end_move(self) -> None:
         pass
 
+    def _set_pose(self, angle_deg: float) -> None:
+        pass
+
+    def start_arrival_orb(self) -> None:
+        pass
+
+    def cancel_effect(self) -> None:
+        pass
+
+    def tick_effect(self) -> bool:
+        return False
+
     def wait(self, sec: float) -> None:
         """Bekle ama pencere olaylarını işlemeye devam et."""
         self.pump()
@@ -331,10 +446,12 @@ class AgentCursorBase:
         """Hedefe insan eli gibi git: minimum-jerk hız profili (yumuşak kalkış ve
         duruş), hafif kavisli yol, süre mesafeye göre (Fitts). Zamana bağlıdır:
         kare çizimi gecikse de hareket hızlanıp yavaşlamaz, tam zamanında biter."""
+        self.cancel_effect()
         sx, sy = self.x, self.y
         x, y = int(round(x)), int(round(y))
         dist = math.hypot(x - sx, y - sy)
         if dist < 1:
+            self._set_pose(DART_REST_DEG)
             return
         if not duration or duration <= 0:
             duration = move_duration(dist)
@@ -347,7 +464,11 @@ class AgentCursorBase:
             t = (time.monotonic() - t0) / duration
             if t >= 1.0:
                 break
-            px, py = bezier(sx, sy, cx, cy, x, y, min_jerk(t))
+            s = min_jerk(t)
+            px, py = bezier(sx, sy, cx, cy, x, y, s)
+            vx, vy = bezier_tangent(sx, sy, cx, cy, x, y, s)
+            speed_norm = min(1.0, (30.0 * t * t * (1.0 - t) * (1.0 - t)) / 1.875)
+            self._set_pose(bank_angle(vx, vy, speed_norm))
             pos = (int(round(px)), int(round(py)))
             if pos != last:
                 self._place(*pos)
@@ -355,6 +476,7 @@ class AgentCursorBase:
             # bir sonraki karenin mutlak zamanına uyu (gecikme birikmez)
             self.wait(t0 + n * frame - time.monotonic())
             n += 1
+        self._set_pose(DART_REST_DEG)
         self._place(x, y)
         self._end_move()
 
@@ -616,23 +738,42 @@ def serve(cursor, ready=None, idle: float = 0.0, hide: float = 0.0,
             jobs.put((c.split(), [], threading.Event()))
     last = time.monotonic()
     state = {"hidden": False}
+    effect_active = False
+    _tick = getattr(cursor, "tick_effect", None)
+    _cancel = getattr(cursor, "cancel_effect", None)
+    _start_orb = getattr(cursor, "start_arrival_orb", None)
     try:
         while not stop.is_set():
             try:
-                cmd, box, done = jobs.get(timeout=0.03)
+                cmd, box, done = jobs.get(timeout=0.008 if effect_active else 0.03)
             except queue.Empty:
+                if effect_active and _tick is not None:
+                    try:
+                        effect_active = bool(_tick())
+                    except Exception:
+                        effect_active = False
                 cursor.pump()
                 quiet = time.monotonic() - last
                 if idle and quiet >= idle:
                     break
                 if hide and not state["hidden"] and quiet >= hide:
                     try:
+                        if effect_active and _cancel is not None:
+                            _cancel()
+                            effect_active = False
                         cursor.set_visible(False)
                     except Exception as e:
                         print(f"[cursor] gizleme: {e}", file=sys.stderr)
                     state["hidden"] = True
                 continue
             cname = cmd[0].upper()
+            if effect_active and cname in ("MOVE", "HIDE", "CAPTURE_HIDE"):
+                if _cancel is not None:
+                    try:
+                        _cancel()
+                    except Exception:
+                        pass
+                effect_active = False
             if state["hidden"] and cname in ("MOVE", "CLICK"):
                 try:
                     cursor.set_visible(True)   # boşta gizlenen imleç geri gelsin
@@ -652,6 +793,12 @@ def serve(cursor, ready=None, idle: float = 0.0, hide: float = 0.0,
                 print(f"[cursor] {cmd[0]}: {e}", file=sys.stderr)
                 box.append("ERR")
             done.set()
+            if cname == "MOVE" and jobs.empty() and _start_orb is not None and os.environ.get("CUL_CURSOR_ORB", "1") != "0":
+                try:
+                    _start_orb()
+                    effect_active = bool(_tick()) if _tick is not None else False
+                except Exception:
+                    effect_active = False
             if cname not in ("CAPTURE_HIDE", "CAPTURE_RESTORE"):
                 last = time.monotonic()
     finally:

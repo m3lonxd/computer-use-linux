@@ -14,6 +14,7 @@ from __future__ import annotations
 import math
 import os
 import sys
+import time
 
 try:
     from .agent_cursor import (ARROW, BOX, COLOR, EDGE, FPS, HOT, AgentCursorBase,  # noqa: F401
@@ -53,12 +54,10 @@ class XAgentCursor(AgentCursorBase):
         self._gc = None
         self._painted: list[tuple[int, int, int, int, int]] = []  # bu karede çizilenler
         self._spans = arrow_spans()
-        # Varsayılan (auto): renkli Material Bibata teması kuruluysa o —
-        # kimliksiz imleç yeşil tonda (agent.default_theme), her paralel ajan
-        # ayrı renkte (agent.theme); kurulu değilse Computer Use Linux'un kendi
-        # yumuşak klasik oku, ajan renginde. Kullanıcının kendi teması ajan
-        # imlecini gerçek fareyle aynı gösterir; yalnızca CUL_CURSOR_THEME=1.
-        # =tint: temanın oku ajan rengine boyalı; =arrow: hep kendi okumuz.
+        # Varsayılan (auto/dart): parlak kenarlı, yuvarlatılmış ve hareket yönüne
+        # eğilen ajan dart'ı (varışta yumuşak tıklama halkasıyla). =bibata: Material
+        # Bibata renk temaları; =arrow (veya testlerde =0): klasik yumuşak ok;
+        # =tint: temanın oku ajan rengine boyalı; =1: kullanıcının teması olduğu gibi.
         # 32 bit ARGB pencereyle çizilir; ARGB/Pillow yoksa keskin yerleşik ok.
         try:
             from . import agent_cursor as _ac
@@ -66,10 +65,38 @@ class XAgentCursor(AgentCursorBase):
         except ImportError:                      # dosya yoluyla çalıştırıldı
             from computer_use_linux import agent_cursor as _ac
             from computer_use_linux import agent as _agent
+        self._ac = _ac
         agent = bool(os.environ.get("CUL_AGENT", "").strip())
         mode = _ac.cursor_theme_mode()
+        raw_mode = os.environ.get("CUL_CURSOR_THEME", "").strip().lower()
         self.theme = None
-        if mode == "auto":
+        self._dart = False
+        self.hot = HOT
+        self.box = BOX
+        self._cached_frame: bytes | None = None
+        self._cached_rects = None
+        self._bounding_done = False
+        self._composited_cache: bool | None = None
+        self._dart_cache: dict[int, bytes] = {}
+        self._orb_cache: dict[int, bytes] = {}
+        self._pose_bucket: int | None = None
+        self._orb_t0: float | None = None
+        self._orb_step = -1
+
+        if raw_mode == "0":
+            self.theme = _ac.smooth_arrow(_ac.COLOR)
+        elif mode == "dart" or (mode == "auto" and raw_mode != "0"):
+            dart = _ac.smooth_dart(_ac.COLOR)
+            if dart is not None:
+                self.theme = dart
+                self._dart = True
+                self.hot = _ac.DART_HOT
+                self.box = _ac.DART_BOX
+            else:
+                name = _ac.AGENT_THEME if agent else _agent.default_theme()
+                if name:
+                    self.theme = theme_cursor(name)
+        elif mode == "bibata":
             name = _ac.AGENT_THEME if agent else _agent.default_theme()
             if name:
                 self.theme = theme_cursor(name)
@@ -80,17 +107,20 @@ class XAgentCursor(AgentCursorBase):
             base = theme_cursor(None)
             if base is not None:
                 self.theme = _ac.tint_cursor(base, _ac.COLOR)
-        if self.theme is None:
+        if self.theme is None and raw_mode != "0":
             self.theme = _ac.smooth_arrow(_ac.COLOR)
-        self.box = BOX
+
         self._argb_visual = None
         if self.theme is not None:
             self._argb_visual = self._find_argb_visual()
             if self._argb_visual is None:
                 self.theme = None
-            else:
-                self.box = max(BOX, HOT - self.theme.hot_x + self.theme.w + 2,
-                               HOT - self.theme.hot_y + self.theme.h + 2)
+                self._dart = False
+                self.hot = HOT
+                self.box = BOX
+            elif not self._dart:
+                self.box = max(BOX, self.hot - self.theme.hot_x + self.theme.w + 2,
+                               self.hot - self.theme.hot_y + self.theme.h + 2)
         self._make_window()
 
     def _find_argb_visual(self):
@@ -107,18 +137,20 @@ class XAgentCursor(AgentCursorBase):
     def _composited(self) -> bool:
         """Bileşikleyici var mı (_NET_WM_CM_S<n> seçiminin sahibi)? Yoksa X
         alfayı yok sayar; o zaman yarı saydam kenarlar şekil maskesiyle kesilir."""
-        try:
-            atom = self.d.intern_atom(f"_NET_WM_CM_S{self.d.get_default_screen()}")
-            return self.d.get_selection_owner(atom) != self.X.NONE
-        except Exception:
-            return False
+        if self._composited_cache is None:
+            try:
+                atom = self.d.intern_atom(f"_NET_WM_CM_S{self.d.get_default_screen()}")
+                self._composited_cache = self.d.get_selection_owner(atom) != self.X.NONE
+            except Exception:
+                self._composited_cache = False
+        return self._composited_cache
 
     def _make_window(self) -> None:
         X = self.X
         if self._argb_visual is not None:
             cmap = self.root.create_colormap(self._argb_visual, X.AllocNone)
             w = self.root.create_window(
-                self.x - HOT, self.y - HOT, self.box, self.box, 0, 32,
+                self.x - self.hot, self.y - self.hot, self.box, self.box, 0, 32,
                 X.InputOutput, self._argb_visual,
                 override_redirect=1, colormap=cmap,
                 background_pixel=0, border_pixel=0,
@@ -126,7 +158,7 @@ class XAgentCursor(AgentCursorBase):
             )
         else:
             w = self.root.create_window(
-                self.x - HOT, self.y - HOT, BOX, BOX, 0, self.depth,
+                self.x - self.hot, self.y - self.hot, BOX, BOX, 0, self.depth,
                 X.InputOutput, X.CopyFromParent,
                 override_redirect=1,
                 background_pixel=self.scr.black_pixel,
@@ -209,34 +241,147 @@ class XAgentCursor(AgentCursorBase):
             self._rect(f, HOT + x, HOT + y, w, 1)
         self._commit_shape()
 
+    def _compose_with_hot(self, img) -> bytes:
+        """Özel hot noktasıyla (ör. DART_HOT) kutu karesini üret."""
+        if self.hot == HOT:
+            return compose_frame(img, self.box)
+        out = bytearray(self.box * self.box * 4)
+        ox, oy = self.hot - img.hot_x, self.hot - img.hot_y
+        src = img.argb
+        for y in range(img.h):
+            ty = oy + y
+            if not 0 <= ty < self.box:
+                continue
+            for x in range(img.w):
+                tx = ox + x
+                if not 0 <= tx < self.box:
+                    continue
+                s = (y * img.w + x) * 4
+                sa = src[s + 3]
+                if sa == 0:
+                    continue
+                i = (ty * self.box + tx) * 4
+                if sa == 255:
+                    out[i:i + 4] = src[s:s + 4]
+                    continue
+                k = 255 - sa
+                for ch in range(4):
+                    out[i + ch] = min(255, src[s + ch] + (out[i + ch] * k + 127) // 255)
+        return bytes(out)
+
+    def _put_frame(self, frame: bytes, sync: bool = False) -> None:
+        self._win.put_image(self._gc, 0, 0, self.box, self.box, self.X.ZPixmap, 32, 0, frame)
+        if sync:
+            self.d.sync()
+
     def _draw_theme(self) -> None:
         """Tema imleci, tek ARGB görüntü (yumuşak kenarlı)."""
-        X = self.X
-        frame = compose_frame(self.theme, self.box)
-        thr = 1 if self._composited() else 128
-        rects = alpha_spans(frame, self.box, thr) or [(0, 0, 1, 1)]
+        if self._cached_frame is None:
+            self._cached_frame = self._compose_with_hot(self.theme)
+        frame = self._cached_frame
+        if self._dart and self._composited():
+            if not self._bounding_done:
+                try:
+                    from Xlib.ext import shape
+                    shape.rectangles(self._win, shape.SO.Set, shape.SK.Bounding,
+                                     0, 0, 0, [(0, 0, self.box, self.box)])
+                except Exception as e:
+                    print(f"[cursor] shape: {e}", file=sys.stderr)
+                self._bounding_done = True
+            rest_bucket = (round(self._ac.DART_REST_DEG / 10.0) * 10) % 360
+            self._dart_cache.setdefault(rest_bucket, frame)
+            self._pose_bucket = rest_bucket
+            self._put_frame(frame, sync=True)
+            return
+
+        if self._cached_rects is None:
+            thr = 1 if self._composited() else 128
+            self._cached_rects = alpha_spans(frame, self.box, thr) or [(0, 0, 1, 1)]
         try:
             from Xlib.ext import shape
-            shape.rectangles(self._win, shape.SO.Set, shape.SK.Bounding, 0, 0, 0, rects)
+            shape.rectangles(self._win, shape.SO.Set, shape.SK.Bounding, 0, 0, 0, self._cached_rects)
         except Exception as e:
             print(f"[cursor] shape: {e}", file=sys.stderr)
-        self._win.put_image(self._gc, 0, 0, self.box, self.box, X.ZPixmap, 32, 0, frame)
-        self.d.sync()
+        self._put_frame(frame, sync=True)
 
     # ---------------------------------------------------------------- hareket
+    def _set_pose(self, angle_deg: float) -> None:
+        if not (self._dart and self._argb_visual is not None and self._composited()):
+            return
+        bucket = (round(angle_deg / 10.0) * 10) % 360
+        if bucket == self._pose_bucket:
+            return
+        frame = self._dart_cache.get(bucket)
+        if frame is None:
+            dart = self._ac.smooth_dart(self._ac.COLOR, angle_deg=float(bucket),
+                                        box=self.box, hot=self.hot)
+            if dart is None:
+                return
+            frame = self._compose_with_hot(dart)
+            self._dart_cache[bucket] = frame
+        self._pose_bucket = bucket
+        self._put_frame(frame, sync=False)
+
+    def start_arrival_orb(self) -> None:
+        if not (self._dart and self._argb_visual is not None and self._composited()):
+            return
+        self._orb_t0 = time.monotonic()
+        self._orb_step = -1
+
+    def cancel_effect(self) -> None:
+        if self._orb_t0 is None:
+            return
+        self._orb_t0 = None
+        self._orb_step = -1
+        self._set_pose(self._ac.DART_REST_DEG)
+        self.d.flush()
+
+    def tick_effect(self) -> bool:
+        if self._orb_t0 is None:
+            return False
+        elapsed = time.monotonic() - self._orb_t0
+        dur = 0.22
+        if elapsed >= dur:
+            self._orb_t0 = None
+            self._orb_step = -1
+            self._set_pose(self._ac.DART_REST_DEG)
+            self.d.flush()
+            return False
+        step = min(13, max(0, int((elapsed / dur) * 14)))
+        if step != self._orb_step:
+            self._orb_step = step
+            frame = self._orb_cache.get(step)
+            if frame is None:
+                dart = self._ac.smooth_dart(
+                    self._ac.COLOR, angle_deg=self._ac.DART_REST_DEG,
+                    orb=(step + 1) / 14.0, box=self.box, hot=self.hot,
+                )
+                if dart is None:
+                    self._orb_t0 = None
+                    return False
+                frame = self._compose_with_hot(dart)
+                self._orb_cache[step] = frame
+            self._pose_bucket = None
+            self._put_frame(frame, sync=False)
+            self.d.flush()
+        return True
+
     def _end_move(self) -> None:
         self.d.sync()
 
     def _place(self, x: int, y: int) -> None:
         self.x, self.y = x, y
         try:
-            self._win.configure(x=x - HOT, y=y - HOT)
+            self._win.configure(x=x - self.hot, y=y - self.hot)
         except Exception:
             return
         self.d.flush()          # sync değil: kare başına gidiş-dönüş beklemesi yok
 
     def set_visible(self, v):
         self._visible = v
+        if not v:
+            self._orb_t0 = None
+            self._orb_step = -1
         try:
             (self._win.map if v else self._win.unmap)()
             if v:                # sonradan öne gelen pencerelerin altında kalmasın
