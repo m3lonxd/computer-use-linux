@@ -1,165 +1,59 @@
-<p align="center">
-  <img src="./docs/assets/banner.svg" alt="Computer Use Linux: AI ajanlarına gerçek masaüstünde göz ve el" width="100%">
-</p>
+<div align="center">
+  <a href="https://computeruselinux.vercel.app/tr/">
+    <img src="./site/assets/logo.png" alt="Computer Use Linux" width="124">
+  </a>
 
-<p align="center">
-  <a href="https://computeruselinux.vercel.app"><img src="https://img.shields.io/badge/site-computeruselinux.vercel.app-f2922b?style=flat-square" alt="Site"></a>
-  <a href="https://github.com/m3lonxd/computer-use-linux/stargazers"><img src="https://img.shields.io/github/stars/m3lonxd/computer-use-linux?style=flat-square&color=f2922b" alt="GitHub stars"></a>
-  <a href="https://github.com/m3lonxd/computer-use-linux/releases/latest"><img src="https://img.shields.io/github/v/release/m3lonxd/computer-use-linux?style=flat-square&color=50fa7b" alt="GitHub release"></a>
-  <a href="https://github.com/m3lonxd/computer-use-linux/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/m3lonxd/computer-use-linux/ci.yml?branch=master&style=flat-square&label=tests" alt="Tests"></a>
-  <img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-b18cff?style=flat-square" alt="Platform: Linux, Windows, macOS">
-  <img src="https://img.shields.io/badge/python-3.9%2B-6cb6ff?style=flat-square" alt="Python 3.9+">
-  <img src="https://img.shields.io/badge/arayüz-CLI%20%7C%20MCP%20%7C%20HTTP-8f8a7f?style=flat-square" alt="Arayüz: CLI, MCP, HTTP">
-  <img src="https://img.shields.io/badge/license-MIT-8f8a7f?style=flat-square" alt="License: MIT">
-</p>
+  <p align="center"><strong>Ajanların, doğrudan gerçek masaüstünde.</strong><br>AI ajanlarına pencereleri, erişilebilirlik ağaçlarını, açık terminalleri ve paralel imleçleri kullanma yetkisi verir. Linux'ta doğdu (KDE, GNOME, Wayland, X11); aynı komutlar Windows ve macOS'ta da çalışır.</p>
 
-<p align="center"><a href="./README.md">English</a> · <strong>Türkçe</strong> · <a href="https://computeruselinux.vercel.app/">English site</a> · <a href="https://computeruselinux.vercel.app/tr/">Türkçe site</a></p>
+  <p align="center"><strong><a href="#kurulum">Kurulum</a></strong> · <strong><a href="https://computeruselinux.vercel.app/tr/">Web sitesi</a></strong> · <a href="./README.md">English</a></p>
 
-Bir AI ajanına masaüstünü ve üzerinde açık terminalleri **görme ve
-kullanma** yetkisi verir. Linux'ta doğdu (KDE, GNOME, X11, Sway, Hyprland, niri, labwc, i3);
-aynı komutlar Windows ve macOS'ta da çalışır. Ajan kabuk komutu
-çalıştırabiliyorsa yeter: Claude Code, Codex, Aider, opencode, kendi betiğin ya da tool-calling'i olmayan bir
-yerel model.
+  <p align="center">
+    <a href="https://github.com/m3lonxd/computer-use-linux/stargazers"><img src="https://img.shields.io/github/stars/m3lonxd/computer-use-linux?style=flat-square&color=f2922b" alt="GitHub yıldızları"></a>
+    <a href="https://github.com/m3lonxd/computer-use-linux/releases/latest"><img src="https://img.shields.io/github/v/release/m3lonxd/computer-use-linux?style=flat-square&color=38bdf8" alt="Son sürüm"></a>
+    <a href="https://github.com/m3lonxd/computer-use-linux/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/m3lonxd/computer-use-linux/ci.yml?branch=master&style=flat-square&label=tests" alt="Testler"></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-8f8a7f?style=flat-square" alt="Lisans: MIT"></a>
+  </p>
+</div>
 
-- **0,1 sn PipeWire ekran görüntüsü + 3 ms kimlik kanıtlı ref'ler** — önce AT-SPI / UIA / AX ağacını okur; kör koordinat tıklaması yerine bayat veya belirsiz hedefleri (`STALE_REF`, `AMBIGUOUS_TARGET`) reddeder.
-- **Toplu adım + `--after` farkları (`do`)** — tık → doldur → bekle adımlarını tek çağrıda birleştirir, yalnız `+` / `-` / `~` arayüz farkını döndürür; model turunu ve token maliyetini azaltır.
-- **Canlı terminal kontrolü** — GUI uygulamalarının yanında açık `Konsole`, `tmux`, `kitty`, `wezterm`, `screen`, `Terminal.app`, `iTerm2` ve Windows konsol oturumlarını doğrudan okur ve komut yazar.
-- **Görünür imleçli paralel ajanlar (`--agent AD`)** — her ajan kendi servisini, ayrı renkte click-through imlecini ve sıralı girdi kirasını alır; senin farene dokunmaz.
+## Yolunu seç
 
-<p align="center">
-  <img src="./docs/assets/demo.svg" alt="observe, toplu do --after farkları ve ayrı imleçli paralel ajanları gösteren animasyonlu demo" width="100%">
-</p>
+<div align="center">
+  <table width="100%">
+    <tr>
+      <td colspan="3" align="center" valign="top">
+        <a href="#masaüstü-kontrolü">
+          <img src="./docs/assets/card-desktop-wide-tr.webp" alt="Masaüstü Kontrolü: önce AT-SPI, UIA ve AX ağacı; 3 ms kimlik kanıtlı ref'ler ve 0,1 sn PipeWire karesi" width="100%">
+        </a>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" valign="top" width="33.33%">
+        <a href="#açık-terminaller">
+          <img src="./docs/assets/card-terminals-tr.webp" alt="Açık Terminaller: Konsole, tmux, kitty, wezterm, iTerm2 ve Windows konsollarını oku ve yönet" width="100%">
+        </a>
+      </td>
+      <td align="center" valign="top" width="33.33%">
+        <a href="#paralel-ajanlar">
+          <img src="./docs/assets/card-parallel-tr.webp" alt="Paralel Ajanlar: ayrı servisler, renkli click-through imleçler ve sıralı girdi kirası" width="100%">
+        </a>
+      </td>
+      <td align="center" valign="top" width="33.33%">
+        <a href="#ajanına-bağla">
+          <img src="./docs/assets/card-interfaces-tr.webp" alt="Her ajan ve yerel model için CLI, MCP, HTTP ve Python arayüzleri" width="100%">
+        </a>
+      </td>
+    </tr>
+  </table>
+</div>
 
-```console
-$ computer-use-linux observe
-Pencereler (6) — * etkin:
-  * org.kde.konsole        1920x1080+1080+0     api : claude — Konsole
-    firefox                1920x1080+1080+0     Player — Mozilla Firefox
-    ...
-Açık terminaller (4):
-  konsole:7891:1       claude         ~/projects/api        api : claude
-  konsole:29769:1      ssh            ~                     deploy@staging
+- **Kurulum:** [Linux, Windows veya macOS üzerinde çalıştır](#kurulum).
+- **Masaüstü kontrolü:** [Erişilebilirlik ağacını oku, adımları birleştir ve 0,1 sn kare al](#masaüstü-kontrolü).
+- **Açık terminaller:** [Çalışan Konsole, tmux, kitty veya SSH oturumlarını oku ve yaz](#açık-terminaller).
+- **Paralel ajanlar ve bağlantılar:** [`--agent` ile eşzamanlı çalıştır](#paralel-ajanlar) ya da [CLI, MCP veya HTTP ile bağla](#ajanına-bağla).
 
-$ computer-use-linux term-read konsole:29769:1          # başka bir terminalin ekranı
-$ computer-use-linux term-send konsole:7891:1 "testleri çalıştır" --enter
-$ computer-use-linux screenshot --window win:{…}      # ya da --screen DP-4 | --region X Y W H
-$ computer-use-linux click 412 230 --from-shot          # görüntüde gördüğün yere tıkla
-$ computer-use-linux type "Merhaba dünya — ğüşıöç"
-```
+Kabukla yapılabilen her iş için kabuğu kullanmaya devam et. `cul`, kabuğun tıkandığı yerde devreye girer: zaten oturum açılmış tarayıcın, geliştirdiğin arayüzün görsel kontrolü, API'si olmayan masaüstü uygulamaları ve masaüstünde açık duran canlı terminal oturumları.
 
-## Ne yapabilir
-
-| | Linux | Windows | macOS |
-|---|---|---|---|
-| **Ekrandaki her pencere** — başlık, uygulama, konum; öne getir, küçült, kapat | KWin · GNOME eklentisi · hyprctl · swaymsg · i3 · niri · labwc · EWMH | EnumWindows | CGWindowList + AX |
-| **Gerçek fare** — tık, sağ/çift tık, kaydırma, sürükleme; imleç yerine döner | XTEST · RemoteDesktop portalı · sanal kalem · Sway IPC | SendInput | CGEvent |
-| **Gerçek klavye** — kısayollar, her dilde metin | XTEST · portal + pano · wtype | SendInput (Unicode) | CGEvent (Unicode) |
-| **Butona adıyla basma** — fare hiç oynamaz | AT-SPI | UI Automation | Accessibility (AX) |
-| **Electron/Chromium'u ağacı açık başlatma** — `computer-use-linux launch` | bayrak + ortam | bayrak | bayrak |
-| **Açık terminaller** — başka bir ajanın, ssh'ın, build'in ekranını oku; ona yaz | Konsole D-Bus, tmux, kitty, wezterm, screen | konsol tamponu (AttachConsole) | Terminal.app, iTerm2, tmux |
-| **Kendi terminali** — komut çalıştır, çıktıyı al | tmux / PTY | cmd.exe | tmux / PTY |
-| **Görünür ajan imleci** — ajan nerede çalışıyor gör; senin farene dokunmaz, tıklamayı engellemez | X11/XWayland pencere · Material Bibata renkleri ya da kendi ok | katmanlı pencere · kendi ok | NSWindow · sistem oku |
-| **Ekran görüntüsü** — ~0,1 sn; etkin monitör, tek pencere ya da bölge (`--screen`, `--region`); görüntü koordinatıyla tıkla | PipeWire yayını (her monitör ayrı) · spectacle · grim · Xlib | GDI | screencapture |
-| **Paralel ajanlar** — `--agent AD`: her ajana ayrı servis, ayrı renkte imleç, ayrı ekran görüntüsü kaydı | Material Bibata imleçleri · ayrı daemon | katmanlı pencere | NSWindow |
-
-### Ref'ler yanlış düğmeye basmaz
-
-`tree` her okumada bir **anlık görüntü** alır ve eyleme açık her öğeye o
-okumaya bağlı bir ref verir:
-
-```console
-$ computer-use-linux tree --window win:{…} -i
-# anlık görüntü @s7k2m9qx — Hesap Makinesi
-[frame] Hesap Makinesi
-  [button] 7  <click>  ref=@s7k2m9qx:e4
-  [button] Temizle  <click>  ref=@s7k2m9qx:e11
-$ computer-use-linux click @s7k2m9qx:e4
-```
-
-Ref'in arkasında konum değil kimlik kanıtı durur: pencerenin süreci ve
-başlığı, öğenin rolü, kararlı adı, adlı ataları. Eylemden hemen önce canlı
-ağaç yeniden okunur ve öğe bu kanıtla aranır. Arada bir düğme eklenip liste
-kaysa da ref aynı öğeye gider. Kanıtlanamazsa hiçbir şeye basılmaz:
-`STALE_REF` (öğe gitti) ya da `AMBIGUOUS_TARGET` (artık birden çok öğe
-uyuyor) döner, ajan yeniden `tree` alır. Devre dışı düğme 5 sn'ye kadar
-beklenir (`CUL_WAIT`), olmazsa `TIMEOUT`. Yoğun uygulamada
-`tree --root @s…:e3 -i` yalnız bir bölgeyi açar.
-
-### Hızlı: bir tık bir model turu değil
-
-Her CLI çağrısı eskiden yeni bir Python süreci, yeni D-Bus/AT-SPI bağlantısı ve
-pencerenin tüm ağacını yeniden okumaydı; imleç animasyonu da tıkı bekletiyordu.
-v0.7'de:
-
-- **Arka plan servisi** (Linux'ta varsayılan): ilk `computer-use-linux` çağrısı servisi
-  başlatır, sonrakiler bağlantıları sıcak tutan servise gider — çağrı başına
-  süreç maliyeti yarıya iner. Kod değişince servis kendiliğinden yenilenir,
-  10 dk boşta kalınca kapanır. `computer-use-linux service status|stop`, kapatmak için
-  `CUL_SERVICE=0`.
-- **Ref hızlı yolu:** tıklamadan önce yalnızca ref'in yolundaki düğüm ve ataları
-  okunur; kimlik kanıtı tutarsa ağacın geri kalanı okunmaz (GTK test
-  uygulamasında 18 ms → 3 ms). Tutmazsa tam okuma. Her eylemde tam okuma için
-  `CUL_STRICT=1`.
-- **Takip edilebilir imleç:** ajan imleci hedefe ~300 ms'de yumuşakça süzülür,
-  tık imleç vardığında atılır (`CUL_CURSOR_MS`; hızlı kip için ör. 60). İmleç
-  gerçek farenle karışmaz: [Material Bibata](https://github.com/SakibShahariar/material-bibata-cursor)
-  renk temaları kuruluysa varsayılan imleç Mint, her paralel ajan ayrı renk
-  (Sunset, Sky Blue, Pink Rose…); kurulu değilse Computer Use Linux kendi yumuşak
-  okunu ajan renginde çizer (`CUL_CURSOR_THEME=arrow` hep kendi ok, `tint` temanın
-  oku boyalı, `1` tema olduğu gibi). Daemon yoksa arka planda başlar.
-- **Daha az model turu:**
-
-```console
-$ computer-use-linux do 'click-text "Yeni"' 'fill @s…:e9 "rapor.txt" --enter' 'wait --element Kaydedildi' --after
-[1] ✓ click-text "Yeni"
-[2] ✓ fill @s…:e9 "rapor.txt" --enter
-[3] ✓ wait --element Kaydedildi
-# sonrası @s7q… — Belge
-+ [button] Kapat  ref=@s7q…:e4
-```
-
-`--after` eylemden sonra neyin değiştiğini yazar (yeni öğeler ref'leriyle), ayrı
-doğrulama turu gerekmez. `wait` koşulu içeride yoklar. MCP'de `cul_batch`,
-HTTP'de `POST /batch` aynı işi yapar.
-
-`CUL_TRACE=1` her adımın süresini yazar; `computer-use-linux bench` p50/p95 ölçer.
-
-- **Ekran görüntüsü 0,1 sn:** kare açık PipeWire yayınından alınır (çoklu
-  monitörde her ekranın yayını ayrı). Varsayılan, etkin pencerenin
-  monitörü: üç monitör tek resme küçülünce yazı okunmuyordu. Yakından bakmak
-  için `--region X Y W H`, başka ekran için `--screen DP-4 | all`.
-
-Birden çok ajan aynı makinede çalışıyorsa fare/klavye olayları bir **girdi
-kirasıyla** sıraya girer: bir ajanın sürüklemesinin ortasına ötekinin tuşu
-karışmaz. Kira yalnız gönderim süresince tutulur.
-
-### Paralel ajanlar
-
-```console
-$ computer-use-linux --agent research screenshot
-$ computer-use-linux --agent writer type "metin" --window win:{a41f…}
-```
-
-Her ad kendi arka plan servisini alır: bir ajanın `wait`/`do` beklemesi
-ötekini durdurmaz (ortak serviste 4,75 sn, ayrı ajanlarda 0,2 sn). Her ajanın
-imleci ayrı süreç ve ayrı renktir — kuruluysa Material Bibata varyantları
-(Sunset, Sky Blue, Pink Rose…), kullanıcının kendi teması hariç. `--from-shot`
-her ajanın kendi son görüntüsüne göre çevrilir. `type`/`key --window`
-pencereyi öne alma ile yazmayı tek kira içinde yapar; başka ajan araya girip
-tuşları başka pencereye götüremez.
-
-Bu iki fikir [agent-desktop](https://github.com/vercel-labs/agent-desktop)
-(Apache-2.0) projesinden uyarlandı; kod Computer Use Linux için Python'da yeniden
-yazıldı. Ek Linux bileşimci arka uçları (niri, labwc, i3, GNOME Shell eklentisi),
-açık terminal sürücüleri (kitty, wezterm, screen), AT-SPI sertleştirmesi, ağaç
-taşırma ve arama, ekran görüntüsünde imleç gizleme ve arka plan girdi kanalları
-[`agent-sh/computer-use-linux`](https://github.com/agent-sh/computer-use-linux)
-(MIT) projesinden uyarlandı. Lisans metinleri:
-[THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
-
-Root / yönetici gerekmez. Wayland'de fare ve klavye için masaüstü **bir kez**
-izin sorar; macOS'ta Erişilebilirlik ve Ekran Kaydı izni bir kez verilir.
-Windows ve X11 ayrıca izin istemez.
+---
 
 ## Kurulum
 
@@ -168,157 +62,183 @@ Windows ve X11 ayrıca izin istemez.
 ```bash
 git clone https://github.com/m3lonxd/computer-use-linux
 cd computer-use-linux
-./install.sh          # ~/bin altına komutları koyar, eksik paketleri listeler
-computer-use-linux setup       # erişilebilirliği açar; Wayland izin penceresinde
-                      # "Allow restoring…" işaretle → Share
-computer-use-linux caps        # neyin çalıştığını gösterir
+./install.sh                    # ~/bin altına komutları ve cul kısayolunu kurar, eksik paketleri listeler
+computer-use-linux setup        # erişilebilirliği açar; Wayland diyaloğunda "Allow restoring…" işaretle → Share
+computer-use-linux caps         # etkin arka uçları ve izinleri gösterir
 ```
 
-`pip` ile kurmak isterseniz sistem paketlerini (python3-dbus, python3-gi)
-görebilmesi için: `pipx install --system-site-packages .`
+`pipx` ile kuracaksan `python3-dbus` ve `python3-gi` sistem paketlerinin görünür kalması için: `pipx install --system-site-packages .`
 
-**Windows** (Python 3.9+)
+**Windows (PowerShell, Python 3.9+)**
 
 ```powershell
 git clone https://github.com/m3lonxd/computer-use-linux
 cd computer-use-linux
-py -m pip install .[all]   # comtypes (UI Automation) otomatik gelir
+py -m pip install .[all]        # comtypes (UI Automation), pillow ve mcp otomatik gelir
 computer-use-linux caps
 ```
 
-**macOS** (Python 3.9+)
+**macOS (Python 3.9+)**
 
 ```bash
 git clone https://github.com/m3lonxd/computer-use-linux
 cd computer-use-linux
 python3 -m pip install '.[all]'
-computer-use-linux setup       # Erişilebilirlik + Ekran Kaydı izin istemlerini açar
+computer-use-linux setup        # Erişilebilirlik ve Ekran Kaydı izinlerini bir kez açar
 computer-use-linux caps
 ```
 
-Tüm sistem bağımlılıkları: [docs/DEPENDENCIES.tr.md](docs/DEPENDENCIES.tr.md).
+**İlk sonucun:** `cul observe` ile açık pencereleri listele, `cul tree --window win:{…} -i` ile etkileşimli ağacı oku ve `cul click @s…:eN` ile fiziksel fareni hiç oynatmadan bir düğmeye bas.
+
+**[Sistem bağımlılıkları](docs/DEPENDENCIES.tr.md)** | **[Harness matrisi](docs/HARNESSES.tr.md)** | **[Ajan talimatı](adapters/skill/computer-use-linux.md)**
+
+---
+
+## Masaüstü kontrolü
+
+Önce yapı (Linux'ta AT-SPI, Windows'ta UI Automation, macOS'ta AX) okunur; ağacını açmayan uygulamalarda (oyunlar, özel canvas'lar) piksel yoluna geçilir. Ekran görüntüsü açık bir PipeWire akışından ~0,1 sn'de gelir, varsayılan olarak etkin pencerenin monitörünü alır (`--window win:{…}`, `--region X Y W H`, `--screen DP-4 | all`) ve `cul click X Y --from-shot` resimdeki pikseli doğrudan ekrana eşler.
+
+```console
+$ cul tree --window win:{…} -i
+# anlık görüntü @s7k2m9qx — Hesap Makinesi
+[frame] Hesap Makinesi
+  [button] 7  <click>  ref=@s7k2m9qx:e4
+  [button] Temizle  <click>  ref=@s7k2m9qx:e11
+
+$ cul do 'click-text "Yeni"' 'fill @s…:e9 "rapor.txt" --enter' 'wait --element Kaydedildi' --after
+[1] ✓ click-text "Yeni"
+[2] ✓ fill @s…:e9 "rapor.txt" --enter
+[3] ✓ wait --element Kaydedildi
+# sonrası @s7q… — Belge
++ [button] Kapat  ref=@s7q…:e4
+```
+
+Her `tree` okuması anlık görüntü alır ve eyleme açık öğelere koordinat yerine pencere süreci, başlık, rol, kararlı ad ve adlı atalarla doğrulanan ref'ler (`@sid:eN`) verir. Tıklamadan hemen önce canlı ağaçta bu kanıt yeniden kontrol edilir; eşleşmezse tahmin yürütmek yerine `STALE_REF`, `AMBIGUOUS_TARGET` veya `TIMEOUT` (`CUL_WAIT`, varsayılan 5 sn) döner. Yoğun pencereler `tree --root @s…:e3 -i` ile daraltılır; Electron/Chromium uygulamalarına `cul launch <program>` otomatik `--force-renderer-accessibility` bayrağını ekler.
+
+Model turunu azaltmak için `do` birden fazla adımı tek çağrıda sırayla çalıştırır ve `--after` yalnızca değişen arayüz farkını (`+`/`-`/`~`) yazdırır (MCP'de `cul_batch`, HTTP'de `POST /batch`). Linux'ta sıcak arka plan servisi kod değişince kendini yeniler ve 10 dk boşta kalınca kapanır (`cul service status|stop`, kapatmak için `CUL_SERVICE=0`); ref hızlı yolu ise yalnızca hedef düğüm ve atalarını okuyarak ~3 ms'de çözer (`CUL_STRICT=1` tam okumayı zorlar). Süre ölçümü için `CUL_TRACE=1` ve `cul bench` kullanılır.
+
+### Canlı örnek
+
+`cul` KCalc düğmelerine adıyla basarken üç paralel ajan (`a1`, `a2`, `a3`) kendi renkli imleçleriyle aynı anda tıklıyor — kullanıcının kendi faresi kıpırdamıyor.
+
+![Terminal komutlarını ve KCalc üzerinde paralel tıklayan üç renkli ajan imlecini gösteren gerçek KDE Plasma ekran görüntüsü](./docs/assets/demo-real.webp)
+
+---
+
+## Açık terminaller
+
+GUI pencerelerinin yanında `cul`, masaüstünde hâlihazırda açık duran terminalleri (başka bir CLI ajanı, `ssh` oturumu veya çalışan bir build) okuyup komut gönderebilir ya da kendi kalıcı `tmux`/PTY oturumlarını yönetir.
+
+```console
+$ cul observe                                   # pencereleri (win:{…}) ve açık terminalleri listeler
+$ cul terms                                     # konsole:7891:1  claude | konsole:29769:1  ssh
+$ cul term-read konsole:29769:1                 # odağı çalmadan görünen ekranı okur
+$ cul term-send konsole:7891:1 "pytest" --enter # metin veya tuş (C-c, Up, Tab) gönderir
+$ cul run "pytest -q" --session build           # kendi yalıtılmış oturumu (screen, keys, cleanup)
+```
+
+Desteklenen canlı terminaller: Konsole (D-Bus), `tmux`, `kitty`, `wezterm`, `screen`, `Terminal.app`, `iTerm2` ve Windows konsolları (`AttachConsole`).
+
+---
+
+## Paralel ajanlar
+
+```console
+$ cul --agent research screenshot
+$ cul --agent writer type "Merhaba dünya — ğüşıöç" --window win:{a41f…}
+```
+
+`--agent AD` (veya `CUL_AGENT=AD`) her ajana kendi arka plan servisini, kendi `--from-shot` durumunu ve ayrı renkli click-through imlecini verir; böylece bir ajanın `wait` veya `do` beklemesi ötekini durdurmaz (ortak serviste 4,75 sn, ayrı ajanlarda 0,2 sn). Fare ve klavye gönderimi yalnız teslimat süresince tutulan makine çapında girdi kirasıyla sıraya girer; `type` ve `key --window` öne getirmeyle yazmayı tek kira içinde bitirir.
+
+Görünür imleç hedefe ~300 ms'de süzülüp vardığında tıklar (`CUL_CURSOR_MS`, hızlı kip için ör. `60`). Varsayılan olarak hareket yönüne yatan parlak yuvarlatılmış bir dart olarak çizilir ve varışta bloklamayan bir tıklama halkası bırakır (`CUL_CURSOR_ORB=0` ile kapatılır); `CUL_CURSOR_THEME=dart|bibata|arrow|tint|1` ile görünümler arasında (her `--agent` için ayrı [Material Bibata](https://github.com/SakibShahariar/material-bibata-cursor) rengi dahil) geçiş yapılabilir.
+
+---
 
 ## Ajanına bağla
 
-| Ajan | Bağlantı |
+| Ajan / Harness | Bağlantı |
 |---|---|
-| Kabuk çalıştıran her harness | `computer-use-linux skill` çıktısını sistem talimatına ekle |
-| MCP istemcisi (Claude Code, Claude Desktop, Cursor) | `claude mcp add computer-use-linux -- ~/bin/computer-use-linux-mcp` — `ToolAnnotations` destekli 36 araç (`cul_batch`, `cul_move`, `cul_tree_page`, `cul_window_move`, `cul_window_resize`; eski `computer_use_linux_click*` adları `cul_click*` için takma ad) + canlı kaynaklar (`cul://windows`, `cul://terminals`, `cul://tree/{ref}`), ekran görüntüsü görsel olarak döner |
-| Claude Code eklentisi | Beceri ve MCP sunucusunu tek seferde kaydetmek için paket içi [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) manifestini ekle |
-| HTTP konuşan uzak ajan | `CUL_TOKEN=… computer-use-linux-http --port 8788` ya da servis olarak: `deploy/install-service.sh` |
-| Tool-calling'i olmayan model | `computer-use-linux-agent --model-cmd "ollama run qwen2.5" --goal "…"` |
+| Kabuk çalıştıran her ajan (Claude Code, Codex, Aider, opencode) | `computer-use-linux skill` çıktısını sistem talimatına ekle |
+| MCP istemcisi (Claude Code, Claude Desktop, Cursor) | `claude mcp add computer-use-linux -- ~/bin/computer-use-linux-mcp` — `ToolAnnotations` destekli 36 araç (`cul_batch`, `cul_move`, `cul_tree_page`, `cul_window_move`, `cul_window_resize`; eski `computer_use_linux_click*` takma adları) + canlı kaynaklar (`cul://windows`, `cul://terminals`, `cul://tree/{ref}`); ekran görüntüsü görsel olarak döner |
+| Claude Code eklentisi | Beceri ve MCP sunucusunu birlikte kurmak için [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) manifestini ekle |
+| HTTP / HTTPS konuşan uzak ajan | `CUL_TOKEN=… computer-use-linux-http --port 8788` ya da `deploy/install-service.sh` ile kullanıcı servisi |
+| Tool-calling'i olmayan yerel model | `computer-use-linux-agent --model-cmd "ollama run qwen2.5" --goal "…"` |
 
-### Başka makineden bağlanma
+<details>
+<summary>SSH tüneli veya HTTPS üzerinden uzaktan erişim</summary>
 
-`deploy/install-service.sh` HTTP adaptörünü systemd kullanıcı servisi olarak
-kurar: grafik oturumla başlar, onunla kapanır. Token
-`~/.config/computer-use-linux/http.token` içinde 600 izniyle üretilir, komut satırında
-görünmez. Varsayılan olarak yalnızca `127.0.0.1` dinlenir; uzaktan en güvenli
-yol SSH tünelidir:
+`deploy/install-service.sh`, sıfır bağımlılıklı HTTP adaptörünü grafik oturumla açılıp kapanan bir systemd kullanıcı servisi olarak kurar ve token'ı komut satırında görünmeyecek şekilde `~/.config/computer-use-linux/http.token` (`0600`) içine yazar. Varsayılan olarak `127.0.0.1` dinlenir; uzaktan bağlantı için SSH tüneli veya TLS önerilir:
 
 ```bash
 deploy/install-service.sh                         # bu makinede 127.0.0.1:8788
 ssh -N -L 8788:127.0.0.1:8788 kullanici@masaustu  # uzak ajanın makinesinde
-deploy/install-service.sh --host 0.0.0.0 --tls-cert cert.pem --tls-key key.pem   # doğrudan ağa (HTTPS)
+deploy/install-service.sh --host 0.0.0.0 --tls-cert cert.pem --tls-key key.pem   # doğrudan HTTPS
 deploy/install-service.sh --uninstall
 ```
 
-Ağa açarken en az 24 karakterlik token zorunludur. Token sabit zamanlı
-karşılaştırılır, 4 MB'tan büyük ya da bozuk gövdeler 400 döner. Tarayıcıdan
-gelen istekler (`Origin` / çapraz site) reddedilir — bir web sayfası localhost'taki
-servise komut gönderemez; token'sız çalışırken `Host` da yerel ad olmalıdır.
+Ağa açık bağlamalarda en az 24 karakterlik token zorunludur (sabit zamanlı karşılaştırılır), 4 MB üzerindeki gövdeler `400` döner, tarayıcı `Origin`/çapraz site istekleri reddedilir ve token'sız yerel kipte DNS yeniden bağlamaya karşı `Host` başlığı doğrulanır.
 
-Komutların tamamı: `computer-use-linux --help`. Harness matrisi: [docs/HARNESSES.tr.md](docs/HARNESSES.tr.md). Ajan talimatı: [`adapters/skill/computer-use-linux.md`](adapters/skill/computer-use-linux.md).
+</details>
 
-## Mimari
+---
 
-```
-core/computer_use_linux/
-  computer_use_linux.py      tek giriş noktası (facade); eylem kapsamı, after/wait/click_text
-  snapshot.py       anlık görüntü ref'leri (@sid:eN), hızlı yol + katı yeniden tanıma, fark
-  trace.py          CUL_TRACE=1 adım süreleri
-  lease.py          girdi kirası: makine genelinde tek fare/klavye yazarı
-  platforms/        işletim sistemi katmanı (Desktop sözleşmesi, base.py)
-    linux.py          KWin / Hyprland / Sway / X11 seçimi
-    x11.py wlroots.py X11 (XTEST, EWMH) · Sway, Hyprland IPC
-    windows.py        Win32 + SendInput + GDI; _wincon.py konsol yardımcısı
-    macos.py          Quartz CGEvent + CGWindowList + Terminal/iTerm2
-  kwin.py           pencereler + imleç konumu (KWin betiği → callDBus); servis için kalıcı izleyici
-  portal_input.py   fare/klavye daemon'ı (RemoteDesktop + ScreenCast oturumu)
-  terminals.py      masaüstündeki Konsole sekmeleri ve tmux bölmeleri
-  backends/gui.py   AT-SPI ağacı (Linux), isimle bulma/tıklama
-  backends/uia.py   UI Automation ağacı (Windows)
-  backends/ax.py    Accessibility ağacı (macOS)
-  backends/tui.py   Computer Use Linux'un kendi tmux/PTY oturumları
-  agent_cursor.py   görünür ajan imleci: hareket, kare çizimi, daemon (Unix soketi / belirteçli TCP)
-  xcursor.py        imleç arka ucu, Linux (X11/XWayland, click-through)
-  wincursor.py      imleç arka ucu, Windows (katmanlı pencere, WS_EX_TRANSPARENT)
-  maccursor.py      imleç arka ucu, macOS (ctypes objc, ignoresMouseEvents)
-adapters/  cli (+ arka plan servisi) · mcp · http · skill
-```
+## Platform desteği
 
-## Testler
+| Yetenek | Linux | Windows | macOS |
+|---|---|---|---|
+| **Pencereler** (listele, odakla, küçült, kapat) | KWin · GNOME ext · hyprctl · swaymsg · i3 · niri · labwc · EWMH | `EnumWindows` | `CGWindowList` + AX |
+| **Fare** (tık, sağ/çift tık, kaydır, sürükle) | XTEST · `RemoteDesktop` portalı · `/dev/uinput` kalem · Sway IPC | `SendInput` | `CGEvent` |
+| **Klavye** (kısayollar, Unicode metin) | XTEST · portal + pano · `wtype` | `SendInput` (Unicode) | `CGEvent` (Unicode) |
+| **UI ağacı** (fareyi oynatmadan tıkla/oku) | AT-SPI | UI Automation | Accessibility (AX) |
+| **Electron / Chromium erişilebilirliği** | `cul launch` (`--force-renderer-accessibility`) | bayrak | bayrak |
+| **Açık terminaller** | Konsole D-Bus, `tmux`, `kitty`, `wezterm`, `screen` | `AttachConsole` | `Terminal.app`, `iTerm2`, `tmux` |
+| **Geçici terminal** | `tmux` / PTY | `cmd.exe` | `tmux` / PTY |
+| **Görünür ajan imleci** | X11/XWayland pencere · parlak dart, Bibata veya ok | Katmanlı `WS_EX_TRANSPARENT` | `NSWindow` |
+| **Ekran görüntüsü** | PipeWire akışı (~0,1 sn) · `spectacle` · `grim` · Xlib | GDI | `screencapture` |
+
+<details>
+<summary>Bilinen sınırlar ve test kapsamı</summary>
+
+- **Linux:** Gerçek KDE Plasma 6 Wayland, X11 (`Xvfb`), başsız gerçek Sway 1.10 ve GNOME Shell 48 üzerinde; Hyprland, `i3`, `niri` ve `labwc` için sahte IPC ile test edildi. GNOME'da paket içi eklenti (`computer-use-linux setup-gnome`) yerel pencere yönetimi ve sanal kalemle arka plan girdisi açar (kurulu değilse AT-SPI'ye düşer).
+- **Windows:** Wine 10'da (Notepad ve `cmd.exe`) test edildi; fiziksel Windows 10/11 donanımında henüz doğrulanmadı. Wine'ın UIA'sı ağaç gezemediği için isimle tıklama orada sınanamadı; yönetici pencereleri için yükseltilmiş süreç gerekir (UIPI).
+- **macOS:** Kodu yazıldı ve sahte Quartz ile test edildi (`tests/test_macos_logic.py`), gerçek Mac donanımında henüz doğrulanmadı (önizleme sürümü).
+- **Electron ve terminaller:** Electron/Chromium uygulamaları `cul launch <program>` ile başlatılmalıdır (çalışan tek-örnek uygulamalar yeniden başlatılmadan bayrağı almaz). Firefox tabanlı tarayıcılar ağacı varsayılan yayınlar. Konsole D-Bus yalnız görünen ekranı verir; geçmiş satırlar için `tmux` gerekir.
+- **v0.7 yolları ve imleç:** Kalıcı KWin izleyici, tek komutta portal tık + imleç geri koyma ve daemon tarafında kırpma sahte servisle sınandı (`CUL_KWIN_WATCH=0` izleyiciyi kapatır; arka plan servisi Windows/macOS'ta varsayılan kapalıdır, `CUL_SERVICE=1`). Linux'ta görünür imleç penceresi X11/XWayland ister (XWayland'siz saf Wayland'de tıklama yine çalışır).
+
+</details>
+
+---
+
+## Mimari ve testler
+
+| Yol | Görev |
+|---|---|
+| [`core/computer_use_linux/desktop.py`](core/computer_use_linux/desktop.py) | Tek facade giriş noktası (`ComputerUseLinux`): eylem kapsamı, `--after`, `wait`, `click_text` |
+| [`core/computer_use_linux/snapshot.py`](core/computer_use_linux/snapshot.py) | Kimlik kanıtlı `@sid:eN` anlık görüntü ref'leri, hızlı yol + katı doğrulama, fark |
+| [`core/computer_use_linux/lease.py`](core/computer_use_linux/lease.py) | Makine çapında tek yazarlı fare/klavye girdi kirası |
+| [`core/computer_use_linux/platforms/`](core/computer_use_linux/platforms) | İşletim sistemi sözleşmesi (`base.py`): Linux (KWin, GNOME ext, wlroots, X11), Windows, macOS |
+| [`core/computer_use_linux/backends/`](core/computer_use_linux/backends) | UI ağacı ve terminal sürücüleri: AT-SPI (`gui.py`), UIA (`uia.py`), AX (`ax.py`), `tmux`/PTY (`tui.py`) |
+| [`core/computer_use_linux/portal_input.py`](core/computer_use_linux/portal_input.py) | Root'suz Wayland `RemoteDesktop` + `ScreenCast` / PipeWire daemon'ı |
+| [`core/computer_use_linux/kwin.py`](core/computer_use_linux/kwin.py) | KWin pencere betikleri, imleç sorguları ve kalıcı izleyici |
+| [`core/computer_use_linux/terminals.py`](core/computer_use_linux/terminals.py) | Canlı masaüstü terminal sürücüleri (Konsole, `tmux`, `kitty`, `wezterm`, `screen`) |
+| [`core/computer_use_linux/agent_cursor.py`](core/computer_use_linux/agent_cursor.py) | Çok platformlu click-through imleç daemon'ı + `xcursor.py`, `wincursor.py`, `maccursor.py` |
+| [`adapters/`](adapters) | CLI (+ sıcak servis), MCP (`stdio`), sıfır bağımlılıklı HTTP sunucusu, ajan döngüsü, skill |
+| [`gnome-shell-extension/`](gnome-shell-extension) | Paket içi GNOME Shell eklentisi (`computer-use-linux@m3lonxd`) |
+| [`tests/`](tests) | İzole masaüstü sandbox'ları, birim testleri ve hız bütçesi ölçümleri |
 
 ```bash
 tests/run_all.sh
 ```
 
-Girdi enjeksiyonu yapan testler, `tests/sandbox.sh` ile açılan **izole** bir
-masaüstünde koşar: ayrı D-Bus, sanal KWin, ayrı portal ve PipeWire. Gerçek
-ekrana, fareye ve izinlere dokunmaz. İzin diyaloğunu da Computer Use Linux'un kendi
-erişilebilirlik okuması onaylar.
+Girdi enjeksiyonu testleri gerçek masaüstüne ve farene dokunmayan izole ortamlarda koşar (`tests/sandbox.sh` ile ayrı D-Bus, sanal KWin, portal ve PipeWire; `Xvfb`; başsız Sway; başsız GNOME ve Wine 10 içinde gerçek Windows Python). Ek testler ref kaymasını ve eşzamanlı kirayı (`tests/test_snapshot.py`), Xvfb içinde gerçek GTK AT-SPI hızlı yolunu (`tests/test_atspi_fast.py`), gerçek Electron'u (`CUL_ELECTRON=/yol/electron`), sahte Quartz'ı (`tests/test_macos_logic.py`) ve hız bütçelerini (`tests/test_speed.py`) kapsar.
 
-- X11: başsız `Xvfb` içinde (`tests/x11_sandbox.sh`).
-- Sway: başsız gerçek Sway içinde (`tests/sway_sandbox.sh`): Sway IPC faresi,
-  wtype ile Türkçe yazı, grim, pencere eylemleri. Hyprland sahte `hyprctl` ile.
-- Windows: Wine içinde gerçek Windows Python'u, ayrı prefix ve başsız ekranla
-  (`tests/wine/setup.sh` bir kez, sonra `tests/wine/run.sh tests/test_windows_wine.py`):
-  gerçek Notepad penceresi ve cmd.exe konsolu açılır.
-- Anlık görüntü ref'leri: sahte ağaçla yol kayması, silinen/çoğalan öğe,
-  uygulama indeksi kayması, otomatik bekleme ve süreçler arası girdi kirası
-  (`tests/test_snapshot.py`).
-- macOS: Quartz/AX çağrıları sahte kütüphaneyle sınanır (`tests/test_macos_logic.py`).
-- Electron: sandbox'ta gerçek bir Electron penceresi açılır, butonu ağaçtaki
-  ref'iyle tıklanır (`CUL_ELECTRON=/yol/electron`; yoksa test atlanır).
-- AT-SPI hızlı yol: Xvfb içinde gerçek bir GTK uygulamasıyla yol kayması,
-  kaybolan/ikiz öğe, katı kip, `after`, `wait`, `fill` (`tests/test_atspi_fast.py`).
-- Hız: servis, `do`, gecikme bütçesi, tmux düzeltmeleri, ajan döngüsü (`tests/test_speed.py`).
+---
 
-## Sınırlar
+## Kaynaklar ve katkı
 
-- Linux: KDE Plasma 6 Wayland gerçek masaüstünde, X11 Xvfb içinde, Sway 1.10 ve GNOME Shell 48 başsız gerçek bileşimcilerde, Hyprland, `i3`, `niri` ve `labwc` ise sahte IPC ile test edildi. GNOME'da paket içi Shell eklentisi (`computer-use-linux setup-gnome`) yerel pencere yönetimi ve sanal kalem ile arka plan girdisi açar (kurulu değilse AT-SPI'ye düşer).
-- Windows: Wine 10 üzerinde test edildi; gerçek Windows 10/11'de doğrulanmadı.
-  Wine'ın UI Automation'ı denetim ağacını gezemediği için isimle tıklama
-  Wine'da sınanamadı. Yönetici olarak çalışan pencerelere yalnızca yönetici
-  olarak çalışan Computer Use Linux ulaşır (UIPI).
-- macOS: kod yazıldı ve mantığı sahte Quartz ile test edildi, **gerçek bir
-  Mac'te henüz doğrulanmadı** — önizleme sürümü.
-- Konsole D-Bus yalnızca görünen ekranı verir; geçmiş satırlar için tmux gerekir.
-- Electron/Chromium uygulamaları ağacı ancak `--force-renderer-accessibility`
-  ile başlatılınca yayınlar; `computer-use-linux launch <program>` bayrağı ekler.
-  Çalışan bir uygulamada sonradan açılamaz, uygulamanın yeniden başlatılması gerekir.
-  Firefox tabanlı tarayıcılar ağacı kendiliğinden yayınlar. Oyunlar ve canvas
-  uygulamaları için ekran görüntüsü + koordinat tıklaması kullanılır.
-- v0.7'nin KWin kalıcı pencere izleyicisi, Wayland giriş servisindeki tek
-  komutta tık + imleci geri koyma ve servis tarafında kare kırpma gerçek KDE
-  masaüstünde henüz denenmedi (sahte servisle sınandı); izleyici kendini tek
-  seferlik okumayla doğrular, tutmazsa eski yola döner (`CUL_KWIN_WATCH=0`
-  ile kapatılır). Arka plan servisi macOS ve Windows'ta varsayılan kapalı
-  (`CUL_SERVICE=1`).
-- Görünür ajan imleci Linux'ta X11/XWayland ister (XWayland'siz saf Wayland'de görünmez, tıklama yine çalışır).
-
-## Katkıda bulunma
-
-Katkılar memnuniyetle karşılanır. Şu an en faydalı olanlar: hata düzeltmeleri, yeni masaüstü/compositor arka uçları ve Windows, macOS ile farklı Linux masaüstlerinde gerçek donanım testleri.
-
-- Yeni misin? Bir [`good first issue`](https://github.com/m3lonxd/computer-use-linux/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) ile başla ya da [`help wanted`](https://github.com/m3lonxd/computer-use-linux/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) etiketlilerden birini seç.
-- Bir issue'yu üstlenmeden veya PR açmadan önce lütfen **depoya yıldız ver**; dış PR'lar `star-check` ile kontrol edilir.
-- Kurulum, testler ve kurallar: [CONTRIBUTING.md](CONTRIBUTING.md). Güvenlik bildirimleri: [SECURITY.md](SECURITY.md).
-
-Computer Use Linux işine yaradıysa bir yıldız, başkalarının da onu bulmasına yardım eder.
-
-## m3lon'un diğer projeleri
-
-[Zen Browser Lite](https://github.com/m3lonxd/zen-browser-lite) ([site](https://zenbrowserlite.vercel.app)) · [NexGuard](https://github.com/m3lonxd/nexguard) ([site](https://nexguard.duckdns.org)) · [MAD68 HE Studio](https://github.com/m3lonxd/mad68-linux) · [Colab LLM Launcher](https://github.com/m3lonxd/colab-llm-launcher) · [YouTube](https://www.youtube.com/@m3lonxd)
-
-MIT
+- **Belgeler:** [Web sitesi](https://computeruselinux.vercel.app/tr/) · [Sistem bağımlılıkları](docs/DEPENDENCIES.tr.md) · [Harness matrisi](docs/HARNESSES.tr.md) · [English README](README.md)
+- **Katkı:** [CONTRIBUTING.md](CONTRIBUTING.md) dosyasını okuyabilir ya da [`good first issue`](https://github.com/m3lonxd/computer-use-linux/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) ve [`help wanted`](https://github.com/m3lonxd/computer-use-linux/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) etiketlerine bakabilirsin. Issue üstlenmeden veya PR açmadan önce depoya **yıldız ver** (`star-check`).
+- **Güvenlik:** Güvenlik açıklarını [SECURITY.md](SECURITY.md) üzerinden gizlice bildir.
+- **Üçüncü parti bildirimleri:** [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — girdi kirası ve anlık görüntü ref fikirleri [`vercel-labs/agent-desktop`](https://github.com/vercel-labs/agent-desktop) (Apache-2.0) projesinden; ek compositor, terminal, AT-SPI sertleştirmesi ve arka plan girdi kanalları [`agent-sh/computer-use-linux`](https://github.com/agent-sh/computer-use-linux) (MIT) projesinden uyarlanmıştır.
+- **m3lon'un diğer projeleri:** [Zen Browser Lite](https://github.com/m3lonxd/zen-browser-lite) ([site](https://zenbrowserlite.vercel.app)) · [NexGuard](https://github.com/m3lonxd/nexguard) ([site](https://nexguard.duckdns.org)) · [MAD68 HE Studio](https://github.com/m3lonxd/mad68-linux) · [Colab LLM Launcher](https://github.com/m3lonxd/colab-llm-launcher) · [YouTube](https://www.youtube.com/@m3lonxd)
+- **Lisans:** [MIT](LICENSE) · Geliştiren: [m3lon](https://github.com/m3lonxd)
