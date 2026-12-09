@@ -257,17 +257,28 @@ class PortalSession:
         except Exception:
             pass
         try:
-            for st in pending:
-                self.rd.NotifyPointerMotionAbsolute(
-                    self.dbus.ObjectPath(self.session), {}, self.dbus.UInt32(st["node"]),
-                    float(st["w"] // 2), float(st["h"] // 2))
-                time.sleep(0.05)
-                cx, cy = kwin.cursor_pos()
-                hit = next((o for o in free if o["x"] <= cx < o["x"] + o["w"]
-                            and o["y"] <= cy < o["y"] + o["h"]), None)
-                if hit is not None:
-                    self._assign(st, hit)
-                    free.remove(hit)
+            # Ölçüm boşa düşebilir: odaktaki oyun imleci kilitler, kullanıcı fareyi
+            # oynatır. Bir kez yeniden dene, sonra tek kalanı elemeyle eşle —
+            # yoksa yayın sessizce +0+0'da kalır ve o ekrana yanlış yere tıklanır.
+            for wait in (0.05, 0.2):
+                for st in [t for t in pending if "output" not in t]:
+                    self.rd.NotifyPointerMotionAbsolute(
+                        self.dbus.ObjectPath(self.session), {}, self.dbus.UInt32(st["node"]),
+                        float(st["w"] // 2), float(st["h"] // 2))
+                    time.sleep(wait)
+                    cx, cy = kwin.cursor_pos()
+                    hit = next((o for o in free if o["x"] <= cx < o["x"] + o["w"]
+                                and o["y"] <= cy < o["y"] + o["h"]), None)
+                    if hit is not None:
+                        self._assign(st, hit)
+                        free.remove(hit)
+            left = [t for t in pending if "output" not in t]
+            if len(left) == 1 and len(free) == 1:
+                self._assign(left[0], free.pop())
+                left = []
+            if left:
+                sys.stderr.write("computer-use-linux: ekran kalibrasyonu eksik — eşlenemeyen "
+                                 f"yayınlar: {[t['node'] for t in left]}\n")
         except Exception as e:
             sys.stderr.write(f"computer-use-linux: ekran kalibrasyonu yarım kaldı ({e})\n")
         finally:

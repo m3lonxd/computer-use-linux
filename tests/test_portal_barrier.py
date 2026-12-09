@@ -160,6 +160,58 @@ check("daemon CLICK: monitör geçişi + geri koyma", reply == "OK" and kw.pos =
       f"reply={reply} pos={kw.pos}")
 check("daemon CLICK: tuş tam hedefte basıldı", ("press", (3030, 900)) in s.rd.calls, str(s.rd.calls))
 
+
+# ------------------------------------------------ çoklu ekran kalibrasyonu
+import types  # noqa: E402
+
+def calib_session(cursor_seq):
+    """KDE portalı konum göndermez: üç yayın +0+0. cursor_seq: kalibrasyonda
+    kwin.cursor_pos() dönüşleri (oyun imleci kilitliyse hep aynı nokta)."""
+    s = object.__new__(pi.PortalSession)
+    s.dbus = FakeDBus
+    s.session = "/s"
+    s.streams = [{"node": o["node"], "x": 0, "y": 0, "w": o["w"], "h": o["h"], "sx": 1.0, "sy": 1.0}
+                 for o in OUTPUTS]
+    s._pos = None
+    s._held = set()
+    s.rd = FakeRD(FakeKWin((500, 900)))
+    seq = list(cursor_seq)
+    fake = types.SimpleNamespace(
+        screens=lambda: [dict(o, name=n) for o, n in zip(OUTPUTS, ("HDMI-A-2", "DP-4", "DP-1"))],
+        cursor_pos=lambda: seq.pop(0) if len(seq) > 1 else seq[0])
+    return s, fake
+
+
+def run_calib(s, fake):
+    real = sys.modules.get("computer_use_linux.kwin")
+    sys.modules["computer_use_linux.kwin"] = fake
+    pkg = sys.modules["computer_use_linux"]
+    old = getattr(pkg, "kwin", None)
+    pkg.kwin = fake
+    try:
+        s._place_streams()
+    finally:
+        if real is not None:
+            sys.modules["computer_use_linux.kwin"] = real
+        if old is not None:
+            pkg.kwin = old
+    return {st["node"]: (st.get("output"), st["x"], st["y"]) for st in s.streams}
+
+
+# imleç kilitli (odakta oyun): ölçüm hep aynı yeri gösterir — ilk yayın
+# eşlenir, ikincisi eskiden +0+0'da kalırdı; artık elemeyle tamamlanır
+s, fake = calib_session([(1500, 900)])
+got = run_calib(s, fake)
+check("kalibrasyon: imleç kilitliyken kalan yayın elemeyle eşlenir",
+      got.get(206) == ("DP-1", 3000, 420) and got.get(98) == ("DP-4", 1080, 420)
+      and got.get(204) == ("HDMI-A-2", 0, 0), str(got))
+
+# ilk ölçüm boşa düşer, yeniden denemede tutar
+s, fake = calib_session([(500, 900), (-5, -5), (-5, -5), (2000, 900), (4000, 900)])  # ilki ev konumu
+got = run_calib(s, fake)
+check("kalibrasyon: boşa düşen ölçüm yeniden denenir",
+      got.get(98) == ("DP-4", 1080, 420) and got.get(206) == ("DP-1", 3000, 420), str(got))
+
 ok = sum(1 for _, o in results if o)
 print(f"PORTAL BARİYER: {ok} geçti, {len(results) - ok} başarısız")
 sys.exit(0 if ok == len(results) else 1)
