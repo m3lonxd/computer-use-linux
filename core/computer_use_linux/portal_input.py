@@ -144,6 +144,8 @@ class PortalSession:
         self.session: Optional[str] = None
         self.streams: list[dict] = []   # {node, x, y, w, h}
         self.devices = 0                # portalın verdiği cihaz maskesi (1 klavye, 2 fare)
+        self._pos: Optional[tuple[float, float]] = None   # son gönderilen imleç konumu
+        self._held: set[str] = set()                       # basılı fare tuşları
         self._counter = 0
         self._sender = self.bus.get_unique_name()[1:].replace(".", "_")
 
@@ -293,15 +295,46 @@ class PortalSession:
     def screens_text(self) -> str:
         return ", ".join(f"{s['w']}x{s['h']}+{s['x']}+{s['y']}" for s in self.streams)
 
-    def move(self, x: float, y: float) -> None:
-        s, lx, ly = self._stream_for(x, y)
+    def _motion(self, s: dict, lx: float, ly: float) -> None:
         self.rd.NotifyPointerMotionAbsolute(self.dbus.ObjectPath(self.session), {},
                                             self.dbus.UInt32(s["node"]),
                                             float(lx), float(ly))
 
+    def _stream_at(self, pt: Optional[tuple[float, float]]) -> Optional[dict]:
+        if pt is None:
+            return None
+        x, y = pt
+        return next((s for s in self.streams
+                     if s["x"] <= x < s["x"] + s["w"] and s["y"] <= y < s["y"] + s["h"]), None)
+
+    def move(self, x: float, y: float,
+             origin: Optional[tuple[float, float]] = None) -> None:
+        """Mutlak hareket. origin: imlecin şu anki yeri (bilinmiyorsa son
+        gönderilen konum).
+
+        KWin (Plasma 6) ekranlar arasında kenar bariyeri uygular (varsayılan
+        100 px): portalın mutlak hareketi de bir göreli yol gibi işlenir ve
+        monitör sınırını geçerken bariyer kadar mesafe yutulur. Sonuç: başka
+        monitördeki hedefe ~100 px kısa düşülür; hedef kenara bariyerden yakınsa
+        imleç eski monitörde kalır. Çözüm: monitör değişiyorsa önce hedef
+        monitörün ortasına geç (kenara uzak, bariyeri kesin aşar), sonra hedefe
+        git — aynı monitör içindeki hareket kayıpsızdır. Tuş basılıyken (sürükleme)
+        yol değiştirilmez; yalnızca hedef ikinci kez gönderilir."""
+        s, lx, ly = self._stream_for(x, y)
+        start = origin if origin is not None else self._pos
+        if len(self.streams) > 1 and self._stream_at(start) is not s:
+            if not self._held:
+                self._motion(s, s["w"] / 2.0 * s.get("sx", 1.0),
+                             s["h"] / 2.0 * s.get("sy", 1.0))
+            else:
+                self._motion(s, lx, ly)
+        self._motion(s, lx, ly)
+        self._pos = (float(x), float(y))
+
     def button(self, btn: str, pressed: bool) -> None:
         if btn not in BTN:
             raise ValueError(f"bilinmeyen fare tuşu: {btn}")
+        (self._held.add if pressed else self._held.discard)(btn)
         self.rd.NotifyPointerButton(self.dbus.ObjectPath(self.session), {},
                                     self.dbus.Int32(BTN[btn]),
                                     self.dbus.UInt32(1 if pressed else 0))
@@ -729,7 +762,12 @@ class Daemon:
             x, y = float(args[0]), float(args[1])
             btn = args[2] if len(args) > 2 else "left"
             n = max(1, min(int(args[3]) if len(args) > 3 else 1, 3))
-            p.move(x, y)
+            # bx by = kullanıcının imleci şu an orada: monitör geçişini doğru sezmek için
+            origin = (float(args[4]), float(args[5])) if len(args) > 5 else None
+            if isinstance(p, PortalSession):
+                p.move(x, y, origin=origin)
+            else:
+                p.move(x, y)
             self.last = (x, y)
             time.sleep(self.GAP * 3)
             for i in range(n):

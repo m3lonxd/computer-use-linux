@@ -7,7 +7,7 @@ fail=0
 # 77 = gereken bileşimci/araç yok, test atlandı (başarısızlık sayılmaz)
 run() {
     echo; echo "▶ $1"; shift
-    "$@" 2>&1 | grep -E '✓|✗|⊘|SONUÇ|SNAPSHOT|KABUL|SANDBOX|MCP:|HTTP:|WLROOTS|WINDOWS|MACOS|PLATFORM|İMLEÇ|ELECTRON|SWAY|GNOME|DAEMON|KARE|GİRİŞ|AJANLAR|HIZ|ATSPI|atlandı|Ran [0-9]+ tests|^OK$|^FAILED'
+    "$@" 2>&1 | grep -E '✓|✗|⊘|SONUÇ|SNAPSHOT|KABUL|SANDBOX|MCP:|HTTP:|WLROOTS|WINDOWS|MACOS|PLATFORM|İMLEÇ|ELECTRON|SWAY|GNOME|DAEMON|KARE|GİRİŞ|AJANLAR|BARİYER|HIZ|ATSPI|atlandı|Ran [0-9]+ tests|^OK$|^FAILED'
     local rc=${PIPESTATUS[0]}
     [[ $rc -eq 0 || $rc -eq 77 ]] || fail=1
 }
@@ -16,6 +16,7 @@ run "anlık görüntü ref + kira (sahte)"  python3 tests/test_snapshot.py
 run "ekran yayını karesi (sahte)"  python3 tests/test_frame.py
 run "giriş yedekleri + ajan kimliği (sahte)"  python3 tests/test_input_logic.py
 run "paralel ajanlar (sahte)"  python3 tests/test_agents.py
+run "portal kenar bariyeri (sahte KWin)"  python3 tests/test_portal_barrier.py
 run "kabul (salt okuma)"        python3 tests/test_acceptance.py
 run "MCP stdio (salt okuma)"    python3 tests/test_mcp_stdio.py
 run "HTTP güvenlik (salt okuma)" python3 tests/test_http.py
