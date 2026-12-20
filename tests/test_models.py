@@ -31,6 +31,16 @@ class TestModels(unittest.TestCase):
         self.assertEqual(Action.CLICK.value, "click")
         self.assertTrue(Capability(name="x11", available=True).available)
 
+    def test_screenshot_to_screen_rejects_invalid_scale(self):
+        for scale in (0, -1.0, float("nan"), float("inf"), float("-inf")):
+            s = Screenshot(path="/tmp/x.png", width=200, height=100, scale=scale)
+            with self.assertRaises(ValueError):
+                s.to_screen(100, 50)
+        s = Screenshot(path="/tmp/x.png", width=200, height=100, scale=2.0)
+        for x, y in ((float("nan"), 50), (100, float("inf"))):
+            with self.assertRaises(ValueError):
+                s.to_screen(x, y)
+
 
 if __name__ == "__main__":
     unittest.main()
