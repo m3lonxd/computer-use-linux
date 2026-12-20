@@ -26,6 +26,20 @@ class TestDesktopScope(unittest.TestCase):
         cul.last_screenshot = lambda: shot
         self.assertEqual(cul.screen_point(100, 50, from_shot=True), (60, 45))
 
+    def test_screen_point_from_shot_validates_bounds(self):
+        cul = ComputerUseLinux.__new__(ComputerUseLinux)
+        shot = Screenshot(path="/tmp/x.png", width=200, height=100, scale=2.0, origin=(10, 20))
+        cul.last_screenshot = lambda: shot
+        # Image edges are valid (a full-size point maps to the far corner).
+        self.assertEqual(cul.screen_point(0, 0, from_shot=True), (10, 20))
+        self.assertEqual(cul.screen_point(200, 100, from_shot=True), (110, 70))
+        for x, y in ((-1, 50), (201, 50), (100, -1), (100, 101),
+                     (float("nan"), 50), (100, float("inf"))):
+            with self.assertRaises(ValueError):
+                cul.screen_point(x, y, from_shot=True)
+        # A synthetic 0x0 shot keeps the old pass-through behaviour.
+        cul.last_screenshot = lambda: Screenshot(path="/tmp/x.png", width=0, height=0)
+        self.assertEqual(cul.screen_point(100, 50, from_shot=True), (100, 50))
     def test_scope_memoizes_and_forgets(self):
         cul = ComputerUseLinux.__new__(ComputerUseLinux)
         calls = 0
