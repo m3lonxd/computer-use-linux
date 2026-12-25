@@ -23,6 +23,7 @@ için derlemede çalıştırılamaz; yeni bir koşudan sonra elle güncellenir.
 """
 from __future__ import annotations
 
+import argparse
 import datetime
 import functools
 import html
@@ -1069,13 +1070,37 @@ def render(lang: str, st: dict[str, int]) -> str:
     return out
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Build or verify static landing pages.")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Render in memory and verify site/index.html and site/tr/index.html are up to date without writing.",
+    )
+    args = parser.parse_args(argv)
+
     missing = set(S["en"]) ^ set(S["tr"])
     if missing:
         raise SystemExit(f"diller arasında eksik anahtar: {sorted(missing)}")
     st = stats()
     targets = {"en": os.path.join(SITE, "index.html"),
                "tr": os.path.join(SITE, "tr", "index.html")}
+    if args.check:
+        out_of_date = []
+        for lang, path in targets.items():
+            expected = render(lang, st)
+            try:
+                with open(path, encoding="utf-8") as f:
+                    actual = f.read()
+            except FileNotFoundError:
+                actual = None
+            if actual != expected:
+                out_of_date.append(os.path.relpath(path, ROOT))
+        if out_of_date:
+            print(f"güncel değil (site/src/build.py çalıştırın): {', '.join(out_of_date)}", file=sys.stderr)
+            return 1
+        print("güncel: " + ", ".join(os.path.relpath(p, ROOT) for p in targets.values()))
+        return 0
     for lang, path in targets.items():
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
