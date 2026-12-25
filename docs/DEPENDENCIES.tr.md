@@ -79,6 +79,9 @@ Güvenlik altından geri alınır.
 ## GNOME (Mutter) — gerçek GNOME Shell 48.7'de doğrulandı (başsız, Docker)
 
 - Pencere listesi: GNOME'da pencere-yönetici kanalı yok; AT-SPI penceresi olan uygulamalar listelenir.
+  GNOME Wayland kullanıcıları tam pencere listeleme, etkinleştirme ve taşıma/boyutlandırma
+  desteği için `computer-use-linux setup-gnome` komutuyla paketli GNOME Shell eklentisini
+  (`computer-use-linux@m3lonxd`) kurup etkinleştirebilir.
 - Fare/klavye: varsayılan RemoteDesktop portalıdır (ilk kullanımda GNOME izin sorar).
   Başsız/uzaktan yönetilen makinelerde `CUL_INPUT_BACKEND=mutter` portalsız,
   izinsiz `org.gnome.Mutter.RemoteDesktop` yolunu seçer (kullanıcı onayı atlanır; bilerek kullanın).

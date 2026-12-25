@@ -78,6 +78,9 @@ revoked anytime under System Settings → Privacy & Security.
 ## GNOME (Mutter) — verified on real GNOME Shell 48.7 (headless, Docker)
 
 - Window list: GNOME has no window-manager channel here, so apps with AT-SPI windows are listed.
+  On GNOME Wayland, run `computer-use-linux setup-gnome` to install and enable the bundled
+  GNOME Shell extension (`computer-use-linux@m3lonxd`) for full window listing, activation,
+  and move/resize support.
 - Mouse/keyboard: defaults to the RemoteDesktop portal (GNOME prompts on first use).
   On headless or remotely managed machines, `CUL_INPUT_BACKEND=mutter` selects the
   direct `org.gnome.Mutter.RemoteDesktop` path without a portal prompt (bypasses user confirmation; use deliberately).
