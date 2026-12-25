@@ -4,6 +4,26 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BIN="${CUL_BIN:-$HOME/bin}"
+UNINSTALL=0
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --uninstall) UNINSTALL=1; shift ;;
+        *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+done
+
+if [[ $UNINSTALL == 1 ]]; then
+    for name in computer-use-linux computer-use-linux-agent computer-use-linux-http computer-use-linux-mcp; do
+        rm -f "$BIN/$name"
+    done
+    if [[ -L "$BIN/cul" ]] && [[ "$(readlink "$BIN/cul")" == "computer-use-linux" ]]; then
+        rm -f "$BIN/cul"
+    fi
+    echo "✓ Removed Computer Use Linux wrappers from $BIN"
+    exit 0
+fi
+
 mkdir -p "$BIN"
 
 echo "Computer Use Linux kurulumu"
