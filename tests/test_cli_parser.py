@@ -287,6 +287,66 @@ class TestCliParser(unittest.TestCase):
         self.assertEqual(cul._last_action_point_shot, (1079.6, 100.0))
         self.assertEqual(cul._last_action_shot_id, "sh_cli_real")
 
+    def test_screenshot_quality_and_max_width_validation(self):
+        p = cli.build_parser()
+
+        # Defaults and valid boundary values
+        a_default = p.parse_args(["screenshot"])
+        self.assertEqual(a_default.quality, 85)
+        self.assertIsNone(a_default.max_width)
+
+        for valid_q in (1, 50, 85, 100):
+            parsed = p.parse_args(["screenshot", "--quality", str(valid_q)])
+            self.assertEqual(parsed.quality, valid_q)
+
+        for valid_mw in (0, 1, 800, 1568):
+            parsed = p.parse_args(["screenshot", "--max-width", str(valid_mw)])
+            self.assertEqual(parsed.max_width, valid_mw)
+
+        # Invalid --quality values fail fast with non-zero exit and clear English error
+        for bad_q in ("0", "-5", "101", "150", "abc"):
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                with self.assertRaises(SystemExit) as cm:
+                    p.parse_args(["screenshot", "--quality", bad_q])
+            self.assertNotEqual(cm.exception.code, 0)
+            msg = err.getvalue()
+            self.assertIn("--quality", msg)
+            if bad_q.lstrip("-").isdigit():
+                self.assertIn("1 and 100", msg)
+
+        # Invalid --max-width values fail fast with non-zero exit and clear English error
+        for bad_mw in ("-1", "-10", "abc"):
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                with self.assertRaises(SystemExit) as cm:
+                    p.parse_args(["screenshot", "--max-width", bad_mw])
+            self.assertNotEqual(cm.exception.code, 0)
+            msg = err.getvalue()
+            self.assertIn("--max-width", msg)
+            if bad_mw.lstrip("-").isdigit():
+                self.assertIn(">= 0", msg)
+
+        # Programmatic cmd_screenshot guard never reaches capture backend
+        class _NeverCaptureNr:
+            called = False
+
+            def screenshot(self, *_a, **_kw):
+                self.called = True
+                raise AssertionError("backend should not be called on invalid args")
+
+        nr = _NeverCaptureNr()
+        bad_q_args = p.parse_args(["screenshot"])
+        bad_q_args.quality = 0
+        with self.assertRaises(ValueError):
+            cli.cmd_screenshot(nr, bad_q_args)
+
+        bad_mw_args = p.parse_args(["screenshot"])
+        bad_mw_args.max_width = -10
+        with self.assertRaises(ValueError):
+            cli.cmd_screenshot(nr, bad_mw_args)
+        self.assertFalse(nr.called)
+
 
 if __name__ == "__main__":
     unittest.main()
