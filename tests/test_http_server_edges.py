@@ -93,6 +93,38 @@ class TestHttpServerEdges(unittest.TestCase):
                 server._dispatch("drag", {"x1": 1, "y1": 2, "x2": 3, "y2": 4, "steps": "fast"})
             with self.assertRaises(ValueError):
                 server._dispatch("drag", {"x1": 1, "y1": 2, "x2": 3, "y2": 4, "steps": True})
+            for bad_steps in (0, -3, False):
+                with self.assertRaises(ValueError):
+                    server._dispatch("drag", {"x1": 1, "y1": 2, "x2": 3, "y2": 4, "steps": bad_steps})
+
+    def test_click_at_and_drag_reject_invalid_button_and_steps_with_400(self):
+        fake_nr = mock.Mock()
+        fake_nr.screen_point.side_effect = lambda x, y, _fs: (int(x), int(y))
+
+        def post(path, body):
+            handler = object.__new__(server.Handler)
+            handler.path = path
+            handler._browser_blocked = lambda: False
+            handler._authed = lambda: True
+            handler._body = lambda: body
+            sent = {}
+            handler._send = lambda code, obj: sent.update(code=code, obj=obj)
+            handler.do_POST()
+            return sent
+
+        with mock.patch.object(server, "get_nr", return_value=fake_nr):
+            for bad_btn in ("side", "extra", 123, None):
+                res_click = post("/click_at", {"x": 10, "y": 20, "button": bad_btn})
+                self.assertEqual(res_click["code"], 400)
+                res_drag = post("/drag", {"x1": 1, "y1": 2, "x2": 3, "y2": 4, "button": bad_btn})
+                self.assertEqual(res_drag["code"], 400)
+
+            for bad_steps in (0, -1, True):
+                res_steps = post("/drag", {"x1": 1, "y1": 2, "x2": 3, "y2": 4, "steps": bad_steps})
+                self.assertEqual(res_steps["code"], 400)
+
+        fake_nr.click_at.assert_not_called()
+        fake_nr.drag.assert_not_called()
 
 
 
