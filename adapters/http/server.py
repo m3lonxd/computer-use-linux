@@ -131,6 +131,16 @@ def _host_name(host: str) -> str:
     return host.rsplit(":", 1)[0] if host.count(":") == 1 else host
 
 
+_VALID_BUTTONS = ("left", "right", "middle")
+
+
+def _valid_button(btn) -> str:
+    """Validate mouse button enum ('left', 'right', 'middle')."""
+    if not isinstance(btn, str) or btn not in _VALID_BUTTONS:
+        raise ValueError(f"bilinmeyen fare düğmesi: {btn!r}")
+    return btn
+
+
 def _need(body: dict, key: str):
     """Zorunlu alan; yoksa 400 (çekirdekten gelen KeyError ile karışmasın)."""
     if key not in body:
@@ -246,7 +256,8 @@ def _dispatch(method: str, body: dict):
     if method == "click_at":
         x, y = nr.screen_point(_finite_float(_need(body, "x"), "x"), _finite_float(_need(body, "y"), "y"),
                                bool(body.get("from_screenshot", FROM_SHOT_DEFAULT)))
-        nr.click_at(x, y, button=body.get("button", "left"),
+        btn = _valid_button(body.get("button", "left"))
+        nr.click_at(x, y, button=btn,
                     count=2 if body.get("double") else 1)
         return {"ok": True, "clicked": [x, y]}
     if method == "move":
@@ -269,12 +280,10 @@ def _dispatch(method: str, body: dict):
         fs = bool(body.get("from_screenshot", FROM_SHOT_DEFAULT))
         a = nr.screen_point(_finite_float(_need(body, "x1"), "x1"), _finite_float(_need(body, "y1"), "y1"), fs)
         b = nr.screen_point(_finite_float(_need(body, "x2"), "x2"), _finite_float(_need(body, "y2"), "y2"), fs)
-        btn = body.get("button", "left")
-        if not isinstance(btn, str):
-            raise ValueError(f"bilinmeyen fare düğmesi: {btn}")
+        btn = _valid_button(body.get("button", "left"))
         raw_steps = body.get("steps", 12)
-        if isinstance(raw_steps, bool) or not isinstance(raw_steps, int):
-            raise ValueError("steps bir tam sayı olmalı")
+        if isinstance(raw_steps, bool) or not isinstance(raw_steps, int) or raw_steps < 1:
+            raise ValueError("steps >= 1 tam sayı olmalı")
         return {"ok": nr.drag(a[0], a[1], b[0], b[1], button=btn, steps=raw_steps)}
     if method == "terminals":
         return nr.terminals()
