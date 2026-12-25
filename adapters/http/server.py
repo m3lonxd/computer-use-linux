@@ -356,7 +356,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(403, {"error": "browser origin not allowed (--allow-origin)"})
         if not self._authed():
             return self._send(401, {"error": "unauthorized"})
-        if path == "/caps":
+        if path in ("/caps", "/capabilities"):
             try:
                 return self._send(200, dispatch("caps", {}))
             except Exception as e:

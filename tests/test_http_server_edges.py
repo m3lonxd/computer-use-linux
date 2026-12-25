@@ -141,6 +141,37 @@ class TestHttpServerEdges(unittest.TestCase):
             self.assertEqual(cm.exception.code, 0)
             self.assertEqual(buf.getvalue().strip(), f"computer-use-linux-http {__version__}")
 
+    def test_capabilities_alias_matches_caps_and_enforces_checks(self):
+        caps_payload = {"platform": "linux", "actions": ["click"]}
+        for endpoint in ("/caps", "/capabilities"):
+            handler = object.__new__(server.Handler)
+            handler.path = endpoint
+            handler._browser_blocked = lambda: False
+            handler._authed = lambda: True
+            sent = {}
+            handler._send = lambda code, obj: sent.update(code=code, obj=obj)
+            with mock.patch.object(server, "dispatch", return_value=caps_payload) as mock_dispatch:
+                handler.do_GET()
+            mock_dispatch.assert_called_once_with("caps", {})
+            self.assertEqual(sent["code"], 200)
+            self.assertEqual(sent["obj"], caps_payload)
+
+        # Auth and origin checks still apply to /capabilities
+        handler = object.__new__(server.Handler)
+        handler.path = "/capabilities"
+        handler._browser_blocked = lambda: True
+        handler._authed = lambda: True
+        sent = {}
+        handler._send = lambda code, obj: sent.update(code=code, obj=obj)
+        handler.do_GET()
+        self.assertEqual(sent["code"], 403)
+
+        handler._browser_blocked = lambda: False
+        handler._authed = lambda: False
+        sent = {}
+        handler.do_GET()
+        self.assertEqual(sent["code"], 401)
+
 
 if __name__ == "__main__":
     unittest.main()
