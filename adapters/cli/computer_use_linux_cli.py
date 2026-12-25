@@ -523,11 +523,36 @@ def _pil_ok() -> bool:
         return False
 
 
+def _quality_int(raw: str) -> int:
+    try:
+        val = int(raw)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"invalid integer value: {raw!r}") from exc
+    if not (1 <= val <= 100):
+        raise argparse.ArgumentTypeError("must be between 1 and 100")
+    return val
+
+
+def _max_width_int(raw: str) -> int:
+    try:
+        val = int(raw)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"invalid integer value: {raw!r}") from exc
+    if val < 0:
+        raise argparse.ArgumentTypeError("must be >= 0 (0 = full size)")
+    return val
+
+
 def cmd_screenshot(nr, a) -> None:
+    quality = getattr(a, "quality", 85)
+    if isinstance(quality, bool) or not isinstance(quality, int) or not (1 <= quality <= 100):
+        raise ValueError("--quality must be an integer between 1 and 100")
     mw = a.max_width
     if mw is None:
         # varsayılan: modele giden görüntü küçük olsun (Pillow varsa)
         mw = int(os.environ.get("CUL_SHOT_MAX_WIDTH", "1568")) if _pil_ok() else 0
+    if isinstance(mw, bool) or not isinstance(mw, int) or mw < 0:
+        raise ValueError("--max-width must be >= 0 (0 = full size)")
     screen = a.screen
     if screen is None and not a.window and not a.region:
         # varsayılan: etkin pencerenin ekranı — çoklu monitörde tüm masaüstünü
@@ -919,14 +944,15 @@ def build_parser() -> argparse.ArgumentParser:
     sc = sub.add_parser("screenshot", help="capture screenshot")
     sc.add_argument("path", nargs="?", default=None)
     sc.add_argument("--window", default=None, help="only this window (win:{...})")
-    sc.add_argument("--max-width", type=int, default=None,
+    sc.add_argument("--max-width", type=_max_width_int, default=None,
                     help="downscale width to at most N pixels (default 1568; 0 = full size)")
     sc.add_argument("--screen", default=None,
                     help="active (default: active window's screen) | all | screen name | index")
     sc.add_argument("--region", type=float, nargs=4, metavar=("X", "Y", "W", "H"),
                     default=None, help="only this screen rectangle (for close inspection)")
     sc.add_argument("--format", choices=["png", "jpeg", "jpg"], default="png")
-    sc.add_argument("--quality", type=int, default=85)
+    sc.add_argument("--quality", type=_quality_int, default=85,
+                    help="JPEG quality between 1 and 100 (default 85)")
     sc.add_argument("--max-bytes", type=int, default=0)
     sc.add_argument("--save", default=None, help="atomically save to a new file")
     sc.add_argument("--overlay", choices=["none", "som", "grid"], default="none",
