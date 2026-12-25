@@ -1,6 +1,6 @@
 {
   "name": "computer-use-linux",
-  "version": "0.8.0",
+  "version": "0.9.1",
   "description": "See and control this desktop (Linux KDE/GNOME/Hyprland/Sway/niri/labwc/i3/X11, Windows, macOS) and open terminals (Konsole, tmux, kitty, wezterm, screen) over MCP and CLI.",
   "author": {
     "name": "omerdeb",
