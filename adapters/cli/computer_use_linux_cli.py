@@ -98,6 +98,15 @@ def _out(obj, as_json: bool, text_render=None) -> None:
 
 
 # --------------------------------------------------------------------- komutlar
+def cmd_version(a) -> int:
+    from computer_use_linux import __version__
+    if getattr(a, "json", False):
+        _out({"version": __version__}, True)
+    else:
+        print(f"computer-use-linux {__version__}")
+    return 0
+
+
 def cmd_caps(nr, a) -> None:
     caps = nr.capabilities()
     if a.json:
@@ -800,6 +809,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true", help="machine-readable output")
     sub = p.add_subparsers(dest="cmd", required=True)
 
+    sub.add_parser("version", help="show package version").set_defaults(fn=cmd_version)
     sub.add_parser("setup", help="initial setup (accessibility + permissions)").set_defaults(fn=cmd_setup)
     sub.add_parser("setup-gnome", help="install/enable GNOME Shell window extension").set_defaults(fn=cmd_setup_gnome)
     sub.add_parser("caps", help="show capabilities").set_defaults(fn=cmd_caps)
@@ -1511,6 +1521,8 @@ def main(argv=None) -> int:
     parser = build_parser()
     argv = _protect_dash_text(parser, _norm_argv(_take_agent(argv)))
     args = parser.parse_args(argv)
+    if args.cmd == "version":
+        return cmd_version(args)
     if args.cmd == "service":
         return cmd_service(args)
     if (_service_wanted() and args.cmd in SERVICE_CMDS
