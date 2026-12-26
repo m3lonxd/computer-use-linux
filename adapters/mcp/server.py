@@ -168,10 +168,12 @@ mcp = MCPServer(
 def cul_capabilities() -> dict:
     """Report which backends (GUI, TUI) are available and what they can do.
 
-    Returns a dict with per-backend availability, human-readable detail, and
-    missing system dependencies. Call this first to know what is possible.
+    Returns a dict with per-backend availability, human-readable detail,
+    missing system dependencies, and package version. Call this first to know what is possible.
     """
-    return _get_desktop().capabilities()
+    from computer_use_linux import __version__
+
+    return {**_get_desktop().capabilities(), "version": __version__}
 
 
 @mcp.tool(structured_output=False, annotations=_READ_ONLY)

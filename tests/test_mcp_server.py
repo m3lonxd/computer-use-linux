@@ -581,6 +581,20 @@ class TestMcpServer(unittest.TestCase):
             if os.path.exists(p):
                 os.unlink(p)
 
+    def test_cul_capabilities_includes_package_version(self):
+        import computer_use_linux
+
+        fake_caps = {"gui": {"available": True}, "tui": {"available": False}}
+        fake_nr = mock.Mock()
+        fake_nr.capabilities.return_value = dict(fake_caps)
+
+        with mock.patch.object(mcp_server, "_get_desktop", return_value=fake_nr):
+            out = json.loads(mcp_server.cul_capabilities())
+
+        self.assertEqual(out["version"], computer_use_linux.__version__)
+        self.assertEqual(out["gui"], {"available": True})
+        self.assertEqual(out["tui"], {"available": False})
+
 
 if __name__ == "__main__":
     unittest.main()
